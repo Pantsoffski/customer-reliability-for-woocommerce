@@ -1,0 +1,801 @@
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: pl_PL\n"
+"Language-Team: \n"
+"Last-Translator: \n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: 2026-12-04T15:56:34+00:00\n"
+"POT-Creation-Date: 2026-12-04T15:48:16+00:00\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2));\n"
+"Project-Id-Version: Customer Reliability for WooCommerce 0.4.3\n"
+"Report-Msgid-Bugs-To: \n"
+"X-Domain: customer-reliability-for-woocommerce\n"
+
+#. Plugin Name of the plugin
+#: customer-reliability-for-woocommerce.php:3
+#: src/class-privacy.php:28
+#: src/class-privacy.php:43
+#: src/class-privacy.php:115
+msgid "Customer Reliability for WooCommerce"
+msgstr "Customer Reliability for WooCommerce"
+
+#. Description of the plugin
+#: customer-reliability-for-woocommerce.php:4
+msgid "Find related WooCommerce orders and record private order events."
+msgstr "Znajduj powiązane zamówienia WooCommerce i zapisuj prywatne zdarzenia."
+
+#: src/class-admin.php:82
+msgid "Loading…"
+msgstr "Wczytywanie…"
+
+#: src/class-admin.php:83
+msgid "History unavailable. Try again."
+msgstr "Historia jest niedostępna. Spróbuj ponownie."
+
+#: src/class-admin.php:84
+msgid "Choose an event type."
+msgstr "Wybierz rodzaj zdarzenia."
+
+#: src/class-admin.php:85
+#: src/class-records.php:421
+msgid "Enter a plain-text description with up to 1,000 Unicode characters."
+msgstr "Wpisz opis zwykłym tekstem, maksymalnie 1000 znaków Unicode."
+
+#: src/class-admin.php:139
+#: src/class-adminsettings.php:26
+#: src/class-orderlist.php:110
+msgid "Customer history"
+msgstr "Historia klienta"
+
+#: src/class-admin.php:165
+#: src/class-orderlist.php:213
+msgid "Order issue"
+msgstr "Problem w zamówieniu"
+
+#: src/class-admin.php:169
+msgid "Earlier orders and private notes"
+msgstr "Wcześniejsze zamówienia i prywatne notatki"
+
+#: src/class-admin.php:170
+msgid "Reload history"
+msgstr "Odśwież historię"
+
+#: src/class-admin.php:174
+msgid "Collapse possible system messages"
+msgstr "Zwiń możliwe komunikaty systemowe"
+
+#: src/class-admin.php:177
+msgid "Order pages"
+msgstr "Strony zamówień"
+
+#: src/class-admin.php:178
+#: src/class-admin.php:187
+msgid "Note pages for these orders"
+msgstr "Strony notatek dla tych zamówień"
+
+#: src/class-admin.php:183
+msgid "Subsequent orders"
+msgstr "Późniejsze zamówienia"
+
+#: src/class-admin.php:186
+msgid "Subsequent order pages"
+msgstr "Strony późniejszych zamówień"
+
+#: src/class-admin.php:190
+msgid "Events on this order"
+msgstr "Zdarzenia w tym zamówieniu"
+
+#: src/class-admin.php:194
+msgid "Excluded order pairs"
+msgstr "Wykluczone pary zamówień"
+
+#: src/class-admin.php:196
+msgid "Excluded pair pages"
+msgstr "Strony wykluczonych par"
+
+#: src/class-admin.php:198
+msgid "Enable JavaScript to view and edit this history."
+msgstr "Włącz JavaScript, aby przeglądać i edytować tę historię."
+
+#: src/class-admin.php:213
+msgid "Previous"
+msgstr "Poprzednia"
+
+#: src/class-admin.php:214
+msgid "Next"
+msgstr "Następna"
+
+#: src/class-adminajax.php:101
+msgid "Events updated."
+msgstr "Zapisano zdarzenia."
+
+#: src/class-adminajax.php:101
+msgid "No event changes were needed."
+msgstr "Zdarzenia pozostały bez zmian."
+
+#: src/class-adminajax.php:124
+msgid "This order pair is now excluded."
+msgstr "Wykluczono tę parę zamówień."
+
+#: src/class-adminajax.php:125
+msgid "Standard matching was restored for this pair."
+msgstr "Przywrócono standardowe dopasowanie tej pary."
+
+#: src/class-adminajax.php:228
+msgid "The history view changed or expired. Reload the first page."
+msgstr "Widok historii zmienił się lub wygasł. Wczytaj ponownie pierwszą stronę."
+
+#: src/class-adminprogress.php:68
+#: src/class-adminview.php:252
+msgid "History ready"
+msgstr "Historia gotowa"
+
+#: src/class-adminprogress.php:69
+msgid "Indexing orders"
+msgstr "Indeksowanie zamówień"
+
+#: src/class-adminprogress.php:70
+msgid "Waiting for the next indexing task"
+msgstr "Oczekiwanie na kolejną partię"
+
+#: src/class-adminprogress.php:71
+msgid "Indexing is delayed. Check scheduled tasks."
+msgstr "Indeksowanie jest opóźnione. Sprawdź zaplanowane zadania."
+
+#: src/class-adminprogress.php:72
+msgid "Indexing needs attention. Automatic retries are scheduled."
+msgstr "Indeksowanie wymaga uwagi. Zaplanowano ponowienie."
+
+#: src/class-adminprogress.php:73
+msgid "Preparing order history"
+msgstr "Przygotowywanie historii zamówień"
+
+#. translators: 1: processed orders, 2: total orders, 3: completion percentage.
+#: src/class-adminprogress.php:90
+#, php-format
+msgid "%1$s / %2$s · %3$s%%"
+msgstr "%1$s / %2$s · %3$s%%"
+
+#: src/class-adminprogress.php:93
+msgid "Order indexing progress"
+msgstr "Postęp indeksowania zamówień"
+
+#. translators: %s: processed order count.
+#: src/class-adminprogress.php:98
+#, php-format
+msgid "%s processed"
+msgstr "Przetworzono %s zamówień"
+
+#: src/class-adminprogress.php:101
+msgid "Total pending verification."
+msgstr "Trwa ustalanie łącznej liczby zamówień."
+
+#. translators: 1: indexed orders, 2: skipped orders, 3: orders awaiting a retry.
+#: src/class-adminprogress.php:109
+#, php-format
+msgid "%1$s indexed · %2$s skipped · %3$s to retry"
+msgstr "Zaindeksowano %1$s · pominięto %2$s · do ponowienia %3$s"
+
+#. translators: %s: last worker date and time.
+#: src/class-adminprogress.php:117
+#, php-format
+msgid "Last indexing activity: %s"
+msgstr "Ostatnia praca indeksu: %s"
+
+#: src/class-adminsettings.php:42
+msgid "Settings"
+msgstr "Ustawienia"
+
+#: src/class-adminsettings.php:75
+msgid "Confirm the rebuild using an administrator account."
+msgstr "Potwierdź przebudowę z konta administratora."
+
+#: src/class-adminsettings.php:80
+msgid "The index rebuild was queued."
+msgstr "Zaplanowano przebudowę indeksu."
+
+#: src/class-adminsettings.php:82
+msgid "The rebuild could not be queued."
+msgstr "Nie udało się zaplanować przebudowy."
+
+#: src/class-adminsettings.php:91
+msgid "Choose a supported interval for every setting."
+msgstr "Wybierz obsługiwany okres dla każdego ustawienia."
+
+#: src/class-adminsettings.php:113
+msgid "Order indexing"
+msgstr "Indeksowanie historii zamówień"
+
+#: src/class-adminsettings.php:116
+msgid "An index rebuild is queued."
+msgstr "Przebudowa indeksu oczekuje w kolejce."
+
+#: src/class-adminsettings.php:119
+msgid "A rebuild runs in the background and can temporarily limit the available history. It preserves events, exclusions and note provenance."
+msgstr "Przebudowa odbywa się w tle i może tymczasowo ograniczyć dostępną historię. Zachowuje zdarzenia, wykluczenia i znaczniki pochodzenia notatek."
+
+#: src/class-adminsettings.php:121
+msgid "Confirm index rebuild"
+msgstr "Potwierdzam przebudowę indeksu"
+
+#: src/class-adminsettings.php:122
+msgid "Rebuild index"
+msgstr "Przebuduj indeks"
+
+#: src/class-adminsettings.php:126
+msgid "History display"
+msgstr "Wyświetlanie historii"
+
+#: src/class-adminsettings.php:128
+msgid "History period"
+msgstr "Zakres historii"
+
+#: src/class-adminsettings.php:128
+msgid "How far back the order panel searches. The index retention period can limit the results."
+msgstr "Okres, z którego panel wyszukuje wcześniejsze zamówienia. Retencja indeksu może ograniczyć wyniki."
+
+#: src/class-adminsettings.php:131
+msgid "Advanced retention settings"
+msgstr "Zaawansowane ustawienia retencji"
+
+#: src/class-adminsettings.php:132
+msgid "Shortening retention can permanently remove expired CRW events, exclusions and provenance. Increasing it later can include older orders in the index, but cannot recover CRW records already removed."
+msgstr "Skrócenie retencji może trwale usunąć wygasłe zdarzenia, wykluczenia i znaczniki CRW. Po wydłużeniu okresu indeks może ponownie objąć starsze zamówienia. Usunięte rekordy CRW są nieodwracalne."
+
+#: src/class-adminsettings.php:135
+msgid "Index retention"
+msgstr "Retencja indeksu"
+
+#: src/class-adminsettings.php:135
+msgid "How long CRW keeps derived order signals, measured from the date of the order."
+msgstr "Okres przechowywania informacji pochodnych w indeksie, liczony od daty złożenia zamówienia."
+
+#: src/class-adminsettings.php:136
+msgid "Event retention"
+msgstr "Retencja zdarzeń"
+
+#: src/class-adminsettings.php:136
+msgid "Measured from the date an issue was recorded."
+msgstr "Liczona od dnia odnotowania problemu."
+
+#: src/class-adminsettings.php:137
+msgid "Pair exclusion retention"
+msgstr "Retencja wykluczeń par"
+
+#: src/class-adminsettings.php:137
+msgid "Measured from when the pair was excluded. Removing or anonymizing either order also removes the exclusion."
+msgstr "Liczona od wykluczenia pary. Usunięcie lub anonimizacja dowolnego zamówienia z tej pary usuwa wykluczenie."
+
+#: src/class-adminsettings.php:138
+msgid "Note provenance retention"
+msgstr "Retencja znaczników pochodzenia notatek"
+
+#: src/class-adminsettings.php:138
+msgid "Measured from the note date. The original WooCommerce note is preserved when its CRW marker expires."
+msgstr "Liczona od daty notatki. Po wygaśnięciu znacznika CRW oryginalna notatka WooCommerce nadal jest dostępna."
+
+#: src/class-adminsettings.php:143
+msgid "Privacy and uninstall"
+msgstr "Prywatność i odinstalowanie"
+
+#: src/class-adminsettings.php:144
+msgid "CRW processes order data on this site without telemetry. Use the WordPress personal data tools to export or erase CRW data."
+msgstr "CRW przetwarza dane zamówień lokalnie, bez telemetrii. Eksport i usuwanie danych CRW są dostępne w narzędziach prywatności WordPressa."
+
+#: src/class-adminsettings.php:145
+msgid "Deactivation preserves the plugin data. Uninstall removes CRW data and keeps the original WooCommerce orders and notes."
+msgstr "Dezaktywacja zachowuje dane wtyczki. Odinstalowanie usuwa dane CRW i zachowuje oryginalne zamówienia oraz notatki WooCommerce."
+
+#: src/class-adminsettings.php:168
+msgid "While the original note exists"
+msgstr "Przez czas istnienia oryginalnej notatki"
+
+#: src/class-adminsettings.php:169
+#: src/class-adminview.php:26
+msgid "No time limit"
+msgstr "Bez limitu czasu"
+
+#: src/class-adminview.php:23
+msgid "History is unavailable for this order."
+msgstr "Historia tego zamówienia jest niedostępna."
+
+#. translators: %s: history period.
+#: src/class-adminview.php:34
+#, php-format
+msgid "History period: %s"
+msgstr "Zakres historii: %s"
+
+#: src/class-adminview.php:38
+msgid "The index retention period limits this history."
+msgstr "Okres retencji indeksu ogranicza tę historię."
+
+#: src/class-adminview.php:50
+msgid "More orders may appear when indexing finishes."
+msgstr "Po zakończeniu indeksowania mogą pojawić się kolejne zamówienia."
+
+#: src/class-adminview.php:51
+msgid "There are more results to check on the next page."
+msgstr "Sprawdź kolejną stronę zamówień."
+
+#: src/class-adminview.php:52
+msgid "No subsequent orders found here."
+msgstr "Nie znaleziono późniejszych zamówień w tym zakresie."
+
+#: src/class-adminview.php:53
+msgid "No earlier orders to show on this page."
+msgstr "Na tej stronie nie ma wcześniejszych zamówień do wyświetlenia."
+
+#: src/class-adminview.php:60
+msgid "Strong matches"
+msgstr "Silne dopasowania"
+
+#: src/class-adminview.php:61
+msgid "Probable matches"
+msgstr "Prawdopodobne dopasowania"
+
+#: src/class-adminview.php:62
+msgid "Possible matches"
+msgstr "Możliwe dopasowania"
+
+#: src/class-adminview.php:76
+msgid "Review this connection before using information from these orders."
+msgstr "Przed wykorzystaniem danych z tych zamówień sprawdź, czy powiązanie jest poprawne."
+
+#. translators: 1: number of orders with a full refund, 2: number with a partial refund.
+#: src/class-adminview.php:98
+#, php-format
+msgid "%1$s full · %2$s partial"
+msgstr "Pełne: %1$s · częściowe: %2$s"
+
+#: src/class-adminview.php:100
+msgid "Earlier orders"
+msgstr "Wcześniejsze zamówienia"
+
+#: src/class-adminview.php:101
+#: src/class-orderlist.php:242
+msgid "Completed without a refund"
+msgstr "Zrealizowane bez zwrotu"
+
+#: src/class-adminview.php:102
+#: src/class-orderlist.php:248
+msgid "Orders with a refund"
+msgstr "Ze zwrotem środków"
+
+#: src/class-adminview.php:103
+msgid "With a recorded issue"
+msgstr "Z odnotowanym problemem"
+
+#: src/class-adminview.php:107
+msgid "Summary of displayed orders"
+msgstr "Podsumowanie wyświetlanych zamówień"
+
+#: src/class-adminview.php:108
+msgid "Strong matches on this page"
+msgstr "Silne dopasowania na tej stronie"
+
+#. translators: %s: number of orders with unknown refund scope.
+#: src/class-adminview.php:125
+#, php-format
+msgid "%s order with unknown refund scope"
+msgid_plural "%s orders with unknown refund scope"
+msgstr[0] "%s zamówienie z nieustalonym zakresem zwrotu"
+msgstr[1] "%s zamówienia z nieustalonym zakresem zwrotu"
+msgstr[2] "%s zamówień z nieustalonym zakresem zwrotu"
+
+#: src/class-adminview.php:143
+msgid "Edit event"
+msgstr "Edytuj zdarzenie"
+
+#: src/class-adminview.php:151
+msgid "Record an issue"
+msgstr "Odnotuj problem"
+
+#: src/class-adminview.php:169
+msgid "Event type"
+msgstr "Rodzaj zdarzenia"
+
+#: src/class-adminview.php:173
+msgid "Event description (optional)"
+msgstr "Opis zdarzenia (opcjonalny)"
+
+#: src/class-adminview.php:176
+msgid "Briefly describe what happened…"
+msgstr "Opisz krótko, co się wydarzyło…"
+
+#: src/class-adminview.php:178
+msgid "Only authorized staff can see this description in the store admin. Record only what you need to handle this order."
+msgstr "Opis jest widoczny wyłącznie dla uprawnionych osób w panelu sklepu. Zapisuj tylko informacje potrzebne do obsługi zamówienia."
+
+#: src/class-adminview.php:183
+msgid "Add event"
+msgstr "Dodaj zdarzenie"
+
+#: src/class-adminview.php:185
+msgid "Save change"
+msgstr "Zapisz zmianę"
+
+#: src/class-adminview.php:186
+msgid "Remove event"
+msgstr "Usuń zdarzenie"
+
+#. translators: %s: original event registration dates.
+#: src/class-adminview.php:207
+#, php-format
+msgid "Recorded %s"
+msgstr "Odnotowano %s"
+
+#: src/class-adminview.php:226
+msgid "No excluded pairs were found on this page."
+msgstr "Na tej stronie nie znaleziono wykluczonych par."
+
+#: src/class-adminview.php:235
+msgid "Restore matching"
+msgstr "Przywróć dopasowanie"
+
+#: src/class-adminview.php:250
+msgid "Indexing needs attention. History may be incomplete."
+msgstr "Indeksowanie wymaga uwagi. Historia może być niepełna."
+
+#: src/class-adminview.php:252
+msgid "Indexing in progress. History may be incomplete."
+msgstr "Trwa indeksowanie. Historia może być niepełna."
+
+#. translators: %s: number of months.
+#: src/class-adminview.php:263
+#, php-format
+msgid "%s month"
+msgid_plural "%s months"
+msgstr[0] "%s miesiąc"
+msgstr[1] "%s miesiące"
+msgstr[2] "%s miesięcy"
+
+#: src/class-adminview.php:281
+msgid "Order placed"
+msgstr "Data złożenia zamówienia"
+
+#. translators: %s: list of matching signals.
+#: src/class-adminview.php:293
+#, php-format
+msgid "Matching signals: %s"
+msgstr "Podstawy dopasowania: %s"
+
+#. translators: %s: list of conflicts or commonly shared signals.
+#: src/class-adminview.php:304
+#, php-format
+msgid "Signals to review: %s"
+msgstr "Dane do sprawdzenia: %s"
+
+#. translators: %s: number of possible system messages for this order on the current notes page.
+#: src/class-adminview.php:332
+#, php-format
+msgid "%s possible system message on this page"
+msgid_plural "%s possible system messages on this page"
+msgstr[0] "%s możliwy komunikat systemowy na tej stronie"
+msgstr[1] "%s możliwe komunikaty systemowe na tej stronie"
+msgstr[2] "%s możliwych komunikatów systemowych na tej stronie"
+
+#. translators: %s: number of recognized routine notes on this page.
+#: src/class-adminview.php:351
+#, php-format
+msgid "%s routine message on this page"
+msgid_plural "%s routine messages on this page"
+msgstr[0] "%s rutynowy komunikat na tej stronie"
+msgstr[1] "%s rutynowe komunikaty na tej stronie"
+msgstr[2] "%s rutynowych komunikatów na tej stronie"
+
+#: src/class-adminview.php:362
+msgid "Exclude match"
+msgstr "Wyklucz powiązanie"
+
+#: src/class-adminview.php:374
+msgid "Full refund"
+msgstr "Pełny zwrot środków"
+
+#: src/class-adminview.php:375
+msgid "Partial refund"
+msgstr "Częściowy zwrot środków"
+
+#: src/class-adminview.php:376
+msgid "Refund scope unknown"
+msgstr "Zakres zwrotu nieustalony"
+
+#. translators: 1: refunded amount, 2: original order total.
+#: src/class-adminview.php:387
+#, php-format
+msgid "%1$s refunded of %2$s"
+msgstr "Zwrócono %1$s z %2$s"
+
+#. translators: %s: number of WooCommerce refund operations.
+#: src/class-adminview.php:399
+#, php-format
+msgid "%s refund operation"
+msgid_plural "%s refund operations"
+msgstr[0] "%s operacja zwrotu"
+msgstr[1] "%s operacje zwrotu"
+msgstr[2] "%s operacji zwrotu"
+
+#: src/class-adminview.php:437
+msgid "Private note"
+msgstr "Prywatna notatka"
+
+#: src/class-adminview.php:438
+msgid "Routine system message"
+msgstr "Rutynowy komunikat systemowy"
+
+#: src/class-adminview.php:439
+msgid "Possible system message"
+msgstr "Możliwy komunikat systemowy"
+
+#: src/class-adminview.php:440
+msgid "Internal note"
+msgstr "Notatka wewnętrzna"
+
+#. translators: %s: WooCommerce order ID.
+#: src/class-adminview.php:466
+#, php-format
+msgid "Order #%s"
+msgstr "Zamówienie #%s"
+
+#: src/class-adminview.php:497
+msgid "Select an event"
+msgstr "Wybierz zdarzenie"
+
+#: src/class-adminview.php:539
+msgid "account"
+msgstr "konto"
+
+#: src/class-adminview.php:540
+msgid "billing email"
+msgstr "e-mail rozliczeniowy"
+
+#: src/class-adminview.php:541
+msgid "billing phone"
+msgstr "telefon rozliczeniowy"
+
+#: src/class-adminview.php:542
+msgid "shipping phone"
+msgstr "telefon dostawy"
+
+#: src/class-adminview.php:543
+msgid "name and address"
+msgstr "imię, nazwisko i adres"
+
+#: src/class-adminview.php:544
+msgid "address"
+msgstr "adres"
+
+#: src/class-adminview.php:557
+msgid "different accounts"
+msgstr "różne konta"
+
+#: src/class-adminview.php:558
+msgid "different billing emails"
+msgstr "różne adresy e-mail rozliczeniowe"
+
+#: src/class-adminview.php:559
+msgid "different billing phones"
+msgstr "różne telefony rozliczeniowe"
+
+#: src/class-adminview.php:560
+msgid "different billing names"
+msgstr "różne imiona lub nazwiska"
+
+#: src/class-adminview.php:561
+msgid "shared staff account"
+msgstr "współdzielone konto pracownika"
+
+#: src/class-adminview.php:562
+msgid "frequently used email"
+msgstr "często spotykany e-mail"
+
+#: src/class-adminview.php:563
+msgid "frequently used phone"
+msgstr "często spotykany telefon"
+
+#: src/class-adminview.php:564
+msgid "frequently used address"
+msgstr "często spotykany adres"
+
+#: src/class-eventcategories.php:82
+msgid "Unavailable event category"
+msgstr "Niedostępna kategoria zdarzenia"
+
+#: src/class-eventcategories.php:100
+msgid "Failed delivery"
+msgstr "Nieudane doręczenie"
+
+#: src/class-eventcategories.php:101
+msgid "The customer did not collect or accept the delivery for a reason attributable to them."
+msgstr "Klient nie odebrał przesyłki lub odmówił odbioru z przyczyny po swojej stronie."
+
+#: src/class-eventcategories.php:106
+msgid "No response"
+msgstr "Brak kontaktu"
+
+#: src/class-eventcategories.php:107
+msgid "The order could not proceed because the customer did not respond."
+msgstr "Brak odpowiedzi klienta uniemożliwił realizację zamówienia."
+
+#: src/class-eventcategories.php:112
+msgid "Cancellation after confirmation"
+msgstr "Rezygnacja po potwierdzeniu"
+
+#: src/class-eventcategories.php:113
+msgid "The customer cancelled after confirming the order. The category describes what happened."
+msgstr "Klient zrezygnował po potwierdzeniu zamówienia. Kategoria opisuje przebieg zdarzenia."
+
+#: src/class-eventcategories.php:118
+msgid "Other issue"
+msgstr "Inny problem"
+
+#: src/class-eventcategories.php:119
+msgid "An issue relevant to the order that does not fit the other categories."
+msgstr "Istotny problem związany z zamówieniem, który nie pasuje do innych kategorii."
+
+#: src/class-eventcategories.php:124
+msgid "Return-related issue"
+msgstr "Problematyczny zwrot"
+
+#: src/class-eventcategories.php:125
+msgid "Record a specific, observed problem with a return, such as a damaged item or missing parts. A regular return does not call for an issue report."
+msgstr "Odnotuj konkretną nieprawidłowość, np. uszkodzenie zwracanego towaru lub brak części zestawu. Zwykły zwrot nie wymaga odnotowania problemu."
+
+#: src/class-history.php:71
+#: src/class-notes.php:37
+msgid "Reload the first page of customer history."
+msgstr "Wczytaj ponownie pierwszą stronę historii klienta."
+
+#: src/class-history.php:147
+msgid "The customer history batch exceeds its allowed size."
+msgstr "Przekroczono dopuszczalny rozmiar partii historii klientów."
+
+#: src/class-history.php:485
+msgid "You cannot view this customer history."
+msgstr "Nie masz uprawnień do wyświetlenia tej historii."
+
+#: src/class-history.php:494
+msgid "Customer history is temporarily unavailable."
+msgstr "Historia klienta jest chwilowo niedostępna."
+
+#: src/class-lifecycle.php:47
+msgid "Customer reliability indexing interval"
+msgstr "Interwał indeksowania historii klientów"
+
+#: src/class-orderlist.php:203
+msgid "History unavailable"
+msgstr "Historia niedostępna"
+
+#: src/class-orderlist.php:214
+msgid "Issue in history"
+msgstr "Problem w historii"
+
+#: src/class-orderlist.php:215
+msgid "Review history"
+msgstr "Sprawdź historię"
+
+#: src/class-orderlist.php:216
+msgid "Indexing…"
+msgstr "Indeksowanie…"
+
+#: src/class-orderlist.php:217
+msgid "Check details"
+msgstr "Zobacz szczegóły"
+
+#: src/class-orderlist.php:218
+#: src/class-orderlist.php:219
+msgid "Returning"
+msgstr "Powracający"
+
+#: src/class-orderlist.php:220
+msgid "Probable match"
+msgstr "Prawdopodobne powiązanie"
+
+#: src/class-orderlist.php:221
+msgid "Possible match"
+msgstr "Możliwe powiązanie"
+
+#: src/class-orderlist.php:222
+msgid "No history"
+msgstr "Brak historii"
+
+#: src/class-orderlist.php:225
+msgid "An earlier matching order also has a recorded issue."
+msgstr "We wcześniejszym dopasowanym zamówieniu również odnotowano problem."
+
+#: src/class-orderlist.php:227
+msgid "This search is limited. Open the order to view the available history."
+msgstr "Wyniki są ograniczone. Otwórz zamówienie, aby zobaczyć dostępną historię."
+
+#: src/class-orderlist.php:228
+msgid "Some refund details could not be verified."
+msgstr "Nie udało się potwierdzić zakresu wszystkich zwrotów."
+
+#: src/class-orderlist.php:229
+msgid "All checked earlier orders have a full refund."
+msgstr "Wszystkie sprawdzone wcześniejsze zamówienia mają pełny zwrot."
+
+#: src/class-orderlist.php:230
+msgid "The checked earlier orders were completed with no recorded refunds or issues. This view does not guarantee that no issues occurred."
+msgstr "Sprawdzone wcześniejsze zamówienia zrealizowano bez odnotowanych zwrotów ani problemów. Problemy mogły wystąpić bez odnotowania."
+
+#: src/class-orderlist.php:231
+msgid "Based on the history period and the order information available to you."
+msgstr "Na podstawie wybranego okresu i dostępnych dla Ciebie zamówień."
+
+#: src/class-plugin.php:133
+msgid "Customer Reliability for WooCommerce needs WordPress 7.0.9, WooCommerce 11.2.2, PHP 8.3 or newer, the intl and mbstring extensions, and the bundled Composer dependencies."
+msgstr "Customer Reliability for WooCommerce wymaga co najmniej WordPressa 7.0.9, WooCommerce 11.2.2 i PHP 8.3 oraz rozszerzeń intl i mbstring i dołączonych zależności Composer."
+
+#: src/class-privacy.php:88
+msgid "Privacy exclusion"
+msgstr "Wykluczenie ze względu na prywatność"
+
+#: src/class-privacy.php:88
+msgid "Active"
+msgstr "Aktywne"
+
+#: src/class-privacy.php:92
+msgid "Recorded order event"
+msgstr "Odnotowane zdarzenie"
+
+#: src/class-privacy.php:95
+msgid "Event description"
+msgstr "Opis zdarzenia"
+
+#: src/class-privacy.php:101
+msgid "Manual pair exclusions involving this order"
+msgstr "Ręczne wykluczenia par obejmujące to zamówienie"
+
+#: src/class-privacy.php:104
+msgid "Private order notes with recorded provenance"
+msgstr "Prywatne notatki zamówienia z zapisanym pochodzeniem"
+
+#: src/class-privacy.php:108
+msgid "Order included in the customer reliability index"
+msgstr "Zamówienie ujęte w indeksie historii klientów"
+
+#: src/class-privacy.php:108
+msgid "Yes"
+msgstr "Tak"
+
+#: src/class-privacy.php:112
+msgid "Order ID"
+msgstr "ID zamówienia"
+
+#: src/class-privacy.php:156
+msgid "A minimal order ID exclusion is retained to keep erased order data from being indexed again."
+msgstr "Zachowano minimalne wykluczenie według ID zamówienia, aby usunięte dane nie zostały ponownie zindeksowane."
+
+#: src/class-records.php:328
+msgid "That category is already recorded for this order. Edit the existing event or choose another category."
+msgstr "W tym zamówieniu jest już zdarzenie w tej kategorii. Edytuj istniejące zdarzenie albo wybierz inną kategorię."
+
+#: src/class-records.php:416
+msgid "Choose a supported event or two distinct orders."
+msgstr "Wybierz obsługiwane zdarzenie lub dwa różne zamówienia."
+
+#: src/class-settings.php:49
+msgid "You cannot change customer history settings."
+msgstr "Nie masz uprawnień do zmiany ustawień historii klientów."
+
+#: src/class-settings.php:53
+msgid "Choose a supported customer history interval."
+msgstr "Wybierz obsługiwany okres historii klientów."
+
+#: src/class-settings.php:57
+msgid "Customer history indexing is busy. Try again shortly."
+msgstr "Indeksowanie historii klientów jest w toku. Spróbuj ponownie za chwilę."
+
+#: src/class-settings.php:69
+msgid "Customer history settings could not be saved."
+msgstr "Nie udało się zapisać ustawień historii klientów."
+
+#: src/class-worker.php:119
+msgid "You cannot rebuild the customer history index."
+msgstr "Nie masz uprawnień do przebudowy indeksu historii klientów."
+
+#: uninstall.php:18
+msgid "Customer Reliability for WooCommerce could not finish removing its data. Retry the deletion or run the WordPress CLI uninstall command for this plugin."
+msgstr "Nie ukończono usuwania danych Customer Reliability for WooCommerce. Ponów usuwanie lub użyj polecenia odinstalowania w WP-CLI."

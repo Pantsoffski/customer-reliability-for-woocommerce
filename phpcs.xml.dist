@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<ruleset name="Customer Reliability for WooCommerce">
+    <file>customer-reliability-for-woocommerce.php</file>
+    <file>uninstall.php</file>
+    <file>src</file>
+    <arg name="extensions" value="php"/>
+    <rule ref="WordPress"/>
+    <rule ref="WordPress.WP.Capabilities">
+        <properties>
+            <property name="custom_capabilities" type="array">
+                <element value="manage_woocommerce"/>
+                <element value="edit_shop_order"/>
+                <element value="edit_shop_orders"/>
+            </property>
+        </properties>
+    </rule>
+    <rule ref="WordPress.WP.I18n">
+        <properties>
+            <property name="text_domain" type="array">
+                <element value="customer-reliability-for-woocommerce"/>
+            </property>
+        </properties>
+    </rule>
+</ruleset>
