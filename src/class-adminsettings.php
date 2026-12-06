@@ -48,8 +48,8 @@ final class AdminSettings {
 	 * @return bool
 	 */
 	public static function current(): bool {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Compare the read-only tab selector with its exact identifier.
-		return self::TAB === wp_unslash( $_GET['tab'] ?? '' );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput -- Compare the read-only tab selector with its exact identifier.
+		return self::TAB === ( $_GET['tab'] ?? '' );
 	}
 
 	/**
@@ -59,19 +59,20 @@ final class AdminSettings {
 	 * @return bool
 	 */
 	public static function save_requested( bool $save ): bool {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Gate only; WooCommerce validates the request before calling save().
-		return $save || '1' === wp_unslash( $_POST['crw_rebuild'] ?? '' );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput -- Compare the literal submitter; WooCommerce validates the request before calling save().
+		return $save || '1' === ( $_POST['crw_rebuild'] ?? '' );
 	}
 
 	/** Apply settings or queue an explicitly confirmed rebuild on native POST. */
 	public static function save(): void {
-		if ( 'POST' !== sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) || ! current_user_can( 'manage_woocommerce' ) ) {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Compare against the exact HTTP method.
+		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || ! current_user_can( 'manage_woocommerce' ) ) {
 			return;
 		}
 		check_admin_referer( self::NONCE, 'crw_settings_nonce' );
-		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Structured values are checked against exact strings before use.
+		// phpcs:disable WordPress.Security.ValidatedSanitizedInput -- The submitter and each structured setting use exact comparisons with unescaped constants.
 		if ( isset( $_POST['crw_rebuild'] ) ) {
-			if ( ! current_user_can( 'manage_options' ) || '1' !== wp_unslash( $_POST['crw_confirm_rebuild'] ?? '' ) ) {
+			if ( ! current_user_can( 'manage_options' ) || '1' !== $_POST['crw_rebuild'] || '1' !== ( $_POST['crw_confirm_rebuild'] ?? '' ) ) {
 				\WC_Admin_Settings::add_error( __( 'Confirm the rebuild using an administrator account.', 'customer-reliability-for-woocommerce' ) );
 				return;
 			}
@@ -83,7 +84,7 @@ final class AdminSettings {
 			}
 			return;
 		}
-		$input   = isset( $_POST['crw_windows'] ) && is_array( $_POST['crw_windows'] ) ? wp_unslash( $_POST['crw_windows'] ) : array();
+		$input   = isset( $_POST['crw_windows'] ) && is_array( $_POST['crw_windows'] ) ? $_POST['crw_windows'] : array();
 		$changes = array();
 		foreach ( array_keys( Settings::DEFAULTS ) as $key ) {
 			$value = $input[ $key ] ?? null;
@@ -93,7 +94,7 @@ final class AdminSettings {
 			}
 			$changes[ $key ] = (int) $value;
 		}
-		// phpcs:enable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		// phpcs:enable WordPress.Security.ValidatedSanitizedInput
 		$result = Settings::update( $changes );
 		if ( is_wp_error( $result ) ) {
 			\WC_Admin_Settings::add_error( $result->get_error_message() );

@@ -2,7 +2,7 @@
 
 Run the suites on disposable WordPress installations with synthetic orders. The test bootstrap checks for the `crw_b` database, a `127.0.0.1` site URL, a `synthetic_admin` operator, and `CRW_TEST_LOCAL=1`. The two-site multisite fixture also accepts the isolated `crw_net` database. Tests change WooCommerce storage and settings and can uninstall the plugin.
 
-Use the release ZIP for acceptance tests. Set up one installation with WordPress 7.1.5 and WooCommerce 11.3.1, and one with WordPress 7.0.9 and WooCommerce 11.2.2. Use PHP with Intl and mbstring, MySQL or MariaDB, and an isolated Redis instance when testing the persistent object cache. Set a local test password for `synthetic_admin` that matches the Playwright fixtures. The isolated suite uses `synthetic-local`. Run WP-CLI where the local HTTP endpoints are reachable. The examples assume the source is mounted as `/crw` and WP-CLI is available as `wp`.
+Use the release ZIP for acceptance tests. Set up one installation with WordPress 7.1.5 and WooCommerce 11.3.1, and one with WordPress 7.0 and WooCommerce 11.2.2. Use PHP with Intl and mbstring, MySQL or MariaDB, and an isolated Redis instance when testing the persistent object cache. Set a local test password for `synthetic_admin` that matches the Playwright fixtures. The isolated suite uses `synthetic-local`. Run WP-CLI where the local HTTP endpoints are reachable. The examples assume the source is mounted as `/crw` and WP-CLI is available as `wp`.
 
 ## Runtime and administration
 
@@ -34,6 +34,8 @@ To exercise classic, block, REST and admin order creation, generate a fixture wi
 For the 0.4.3 upgrade, install and activate the archived ZIP, run `tests/stage-f4.php before-g1 hpos`, install the final ZIP over the active plugin, and run `tests/stage-f4.php after-g1 hpos`. The same procedure covers CPT. For direct paths from 0.4.0 and 0.4.1 use the `before` phases of `stage-f2.php` and `stage-f3.php`, respectively. After installing 1.0.0 use `stage-f2.php after-g1` or `stage-f3.php after hpos` as appropriate.
 
 Run `tests/resume.php interrupt` and `continue` in separate WP-CLI processes. For concurrent erasure run `tests/privacy-race-c.php seed hpos`, then launch `publish hpos` and `erase hpos` in parallel. For the uninstall test run `tests/lifecycle.php before` on a site without CRW resources, install and activate the release ZIP, then use `seed`, `paused`, `resumed`, and `partial` at the matching points in the lifecycle. Use the actual WordPress uninstall command and run `after` on each site. Repeat with WooCommerce active, inactive, and absent. The network tests include `admin-multisite-d.php` for site-bound cursors and `uninstall-e.php lock` and `checkpoint` for interrupted cleanup.
+
+For G4A, run `stage-f4.php before-g4a hpos` on the submitted 1.0.0 ZIP and `after-g4a hpos` after replacing it with 1.0.1. After fresh activation, use `review-g4a.php fresh` to check table collations, and `review-g4a.php description` to check typed inputs. The `restricted` and `missing-lock` cases require an installed, inactive CRW on a clean synthetic site. Install the Polish catalog using [the shared language directory](TRANSLATING.md) for localized browser cases.
 
 ## Measurements and release checks
 

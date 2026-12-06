@@ -91,8 +91,8 @@ final class Admin {
 	/** Show one status region on either native orders list. */
 	public static function list_progress(): void {
 		$screen = get_current_screen();
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read-only screen selection.
-		$action = wp_unslash( $_GET['action'] ?? '' );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput -- The read-only screen selector is compared with exact literals.
+		$action = $_GET['action'] ?? '';
 		if ( $screen && ( 'edit-shop_order' === $screen->id || ( 'woocommerce_page_wc-orders' === $screen->id && ! in_array( $action, array( 'new', 'edit' ), true ) ) ) ) {
 			AdminProgress::mount( true );
 		}

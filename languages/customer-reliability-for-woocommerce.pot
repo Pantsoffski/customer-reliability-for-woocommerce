@@ -8,9 +8,9 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-04T15:56:33+00:00\n"
-"Project-Id-Version: Customer Reliability for WooCommerce 1.0.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/crw\n"
+"POT-Creation-Date: 2026-12-06T10:16:53+00:00\n"
+"Project-Id-Version: Customer Reliability for WooCommerce 1.0.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/customer-reliability-for-woocommerce\n"
 "X-Domain: customer-reliability-for-woocommerce\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
@@ -40,7 +40,7 @@ msgid "Choose an event type."
 msgstr ""
 
 #: src/class-admin.php:85
-#: src/class-records.php:421
+#: src/class-records.php:432
 msgid "Enter a plain-text description with up to 1,000 Unicode characters."
 msgstr ""
 
@@ -108,23 +108,23 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
-#: src/class-adminajax.php:101
+#: src/class-adminajax.php:105
 msgid "Events updated."
 msgstr ""
 
-#: src/class-adminajax.php:101
+#: src/class-adminajax.php:105
 msgid "No event changes were needed."
 msgstr ""
 
-#: src/class-adminajax.php:124
+#: src/class-adminajax.php:128
 msgid "This order pair is now excluded."
 msgstr ""
 
-#: src/class-adminajax.php:125
+#: src/class-adminajax.php:129
 msgid "Standard matching was restored for this pair."
 msgstr ""
 
-#: src/class-adminajax.php:228
+#: src/class-adminajax.php:237
 msgid "The history view changed or expired. Reload the first page."
 msgstr ""
 
@@ -189,111 +189,111 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: src/class-adminsettings.php:75
+#: src/class-adminsettings.php:76
 msgid "Confirm the rebuild using an administrator account."
 msgstr ""
 
-#: src/class-adminsettings.php:80
+#: src/class-adminsettings.php:81
 msgid "The index rebuild was queued."
 msgstr ""
 
-#: src/class-adminsettings.php:82
+#: src/class-adminsettings.php:83
 msgid "The rebuild could not be queued."
 msgstr ""
 
-#: src/class-adminsettings.php:91
+#: src/class-adminsettings.php:92
 msgid "Choose a supported interval for every setting."
 msgstr ""
 
-#: src/class-adminsettings.php:113
+#: src/class-adminsettings.php:114
 msgid "Order indexing"
 msgstr ""
 
-#: src/class-adminsettings.php:116
+#: src/class-adminsettings.php:117
 msgid "An index rebuild is queued."
 msgstr ""
 
-#: src/class-adminsettings.php:119
+#: src/class-adminsettings.php:120
 msgid "A rebuild runs in the background and can temporarily limit the available history. It preserves events, exclusions and note provenance."
 msgstr ""
 
-#: src/class-adminsettings.php:121
+#: src/class-adminsettings.php:122
 msgid "Confirm index rebuild"
 msgstr ""
 
-#: src/class-adminsettings.php:122
+#: src/class-adminsettings.php:123
 msgid "Rebuild index"
 msgstr ""
 
-#: src/class-adminsettings.php:126
+#: src/class-adminsettings.php:127
 msgid "History display"
 msgstr ""
 
-#: src/class-adminsettings.php:128
+#: src/class-adminsettings.php:129
 msgid "History period"
 msgstr ""
 
-#: src/class-adminsettings.php:128
+#: src/class-adminsettings.php:129
 msgid "How far back the order panel searches. The index retention period can limit the results."
 msgstr ""
 
-#: src/class-adminsettings.php:131
+#: src/class-adminsettings.php:132
 msgid "Advanced retention settings"
 msgstr ""
 
-#: src/class-adminsettings.php:132
+#: src/class-adminsettings.php:133
 msgid "Shortening retention can permanently remove expired CRW events, exclusions and provenance. Increasing it later can include older orders in the index, but cannot recover CRW records already removed."
 msgstr ""
 
-#: src/class-adminsettings.php:135
+#: src/class-adminsettings.php:136
 msgid "Index retention"
 msgstr ""
 
-#: src/class-adminsettings.php:135
+#: src/class-adminsettings.php:136
 msgid "How long CRW keeps derived order signals, measured from the date of the order."
 msgstr ""
 
-#: src/class-adminsettings.php:136
+#: src/class-adminsettings.php:137
 msgid "Event retention"
 msgstr ""
 
-#: src/class-adminsettings.php:136
+#: src/class-adminsettings.php:137
 msgid "Measured from the date an issue was recorded."
 msgstr ""
 
-#: src/class-adminsettings.php:137
+#: src/class-adminsettings.php:138
 msgid "Pair exclusion retention"
 msgstr ""
 
-#: src/class-adminsettings.php:137
+#: src/class-adminsettings.php:138
 msgid "Measured from when the pair was excluded. Removing or anonymizing either order also removes the exclusion."
 msgstr ""
 
-#: src/class-adminsettings.php:138
+#: src/class-adminsettings.php:139
 msgid "Note provenance retention"
 msgstr ""
 
-#: src/class-adminsettings.php:138
+#: src/class-adminsettings.php:139
 msgid "Measured from the note date. The original WooCommerce note is preserved when its CRW marker expires."
 msgstr ""
 
-#: src/class-adminsettings.php:143
+#: src/class-adminsettings.php:144
 msgid "Privacy and uninstall"
 msgstr ""
 
-#: src/class-adminsettings.php:144
+#: src/class-adminsettings.php:145
 msgid "CRW processes order data on this site without telemetry. Use the WordPress personal data tools to export or erase CRW data."
 msgstr ""
 
-#: src/class-adminsettings.php:145
+#: src/class-adminsettings.php:146
 msgid "Deactivation preserves the plugin data. Uninstall removes CRW data and keeps the original WooCommerce orders and notes."
 msgstr ""
 
-#: src/class-adminsettings.php:168
+#: src/class-adminsettings.php:169
 msgid "While the original note exists"
 msgstr ""
 
-#: src/class-adminsettings.php:169
+#: src/class-adminsettings.php:170
 #: src/class-adminview.php:26
 msgid "No time limit"
 msgstr ""
@@ -659,6 +659,10 @@ msgstr ""
 msgid "Customer reliability indexing interval"
 msgstr ""
 
+#: src/class-lifecycle.php:58
+msgid "Customer Reliability for WooCommerce could not start its index. Check that the database supports InnoDB and GET_LOCK, that WordPress can create and alter tables, and that WP-Cron can schedule events. Then try activating again."
+msgstr ""
+
 #: src/class-orderlist.php:203
 msgid "History unavailable"
 msgstr ""
@@ -720,8 +724,8 @@ msgstr ""
 msgid "Based on the history period and the order information available to you."
 msgstr ""
 
-#: src/class-plugin.php:133
-msgid "Customer Reliability for WooCommerce needs WordPress 7.0.9, WooCommerce 11.2.2, PHP 8.3 or newer, the intl and mbstring extensions, and the bundled Composer dependencies."
+#: src/class-plugin.php:150
+msgid "Customer Reliability for WooCommerce needs WordPress 7.0, WooCommerce 11.2.2, PHP 8.3 or newer, the intl and mbstring extensions, MySQL or MariaDB with InnoDB and GET_LOCK, and the bundled Composer dependencies."
 msgstr ""
 
 #: src/class-privacy.php:88
@@ -764,11 +768,11 @@ msgstr ""
 msgid "A minimal order ID exclusion is retained to keep erased order data from being indexed again."
 msgstr ""
 
-#: src/class-records.php:328
+#: src/class-records.php:334
 msgid "That category is already recorded for this order. Edit the existing event or choose another category."
 msgstr ""
 
-#: src/class-records.php:416
+#: src/class-records.php:422
 msgid "Choose a supported event or two distinct orders."
 msgstr ""
 

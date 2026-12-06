@@ -16,8 +16,8 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Plugin {
 
-	public const VERSION = '1.0.0';
-	public const MIN_WP  = '7.0.9';
+	public const VERSION = '1.0.1';
+	public const MIN_WP  = '7.0';
 	public const MIN_WC  = '11.2.2';
 
 	/**
@@ -33,12 +33,7 @@ final class Plugin {
 	 * @param string $file Main plugin file.
 	 */
 	public static function register( string $file ): void {
-		global $wp_textdomain_registry;
 		self::$file = $file;
-		if ( is_multisite() && $wp_textdomain_registry instanceof \WP_Textdomain_Registry ) {
-			// Network-active plugins skip the per-site Domain Path registration in wp-settings.php.
-			$wp_textdomain_registry->set_custom_path( 'customer-reliability-for-woocommerce', dirname( $file ) . '/languages' );
-		}
 
 		spl_autoload_register(
 			static function ( string $qualified_name ): void {
@@ -61,10 +56,18 @@ final class Plugin {
 			}
 		);
 
-		register_activation_hook( $file, array( Lifecycle::class, 'activate' ) );
+		register_activation_hook( $file, array( self::class, 'activate' ) );
 		register_deactivation_hook( $file, array( Lifecycle::class, 'deactivate' ) );
 		add_action( 'before_woocommerce_init', array( self::class, 'compatible' ) );
 		add_action( 'plugins_loaded', array( self::class, 'boot' ), 20 );
+	}
+
+	/** Check the complete runtime before creating any plugin data. */
+	public static function activate(): void {
+		if ( ! self::load_runtime() ) {
+			wp_die( esc_html( self::requirements_message() ), '', array( 'back_link' => true ) );
+		}
+		Lifecycle::activate();
 	}
 
 	/** Declare compatibility before WooCommerce initializes features. */
@@ -87,6 +90,9 @@ final class Plugin {
 			&& version_compare( $wp_version, self::MIN_WP, '>=' )
 			&& extension_loaded( 'intl' )
 			&& extension_loaded( 'mbstring' )
+			// SQLite adapters may emulate the lock and engine queries without providing the supported MySQL/MariaDB contract.
+			&& ( ! defined( 'DB_ENGINE' ) || 'sqlite' !== DB_ENGINE )
+			&& ( ! defined( 'DATABASE_TYPE' ) || 'sqlite' !== DATABASE_TYPE )
 			&& is_readable( dirname( self::$file ) . '/vendor/autoload.php' )
 			&& ( ! $with_woo || ( defined( 'WC_VERSION' ) && version_compare( WC_VERSION, self::MIN_WC, '>=' ) ) );
 	}
@@ -128,10 +134,19 @@ final class Plugin {
 
 	/** Show dependency errors to users who can manage plugins. */
 	public static function requirements_notice(): void {
-		if ( current_user_can( 'activate_plugins' ) ) {
-			echo '<div class="notice notice-warning"><p>';
-			esc_html_e( 'Customer Reliability for WooCommerce needs WordPress 7.0.9, WooCommerce 11.2.2, PHP 8.3 or newer, the intl and mbstring extensions, and the bundled Composer dependencies.', 'customer-reliability-for-woocommerce' );
-			echo '</p></div>';
+		$screen = get_current_screen();
+		if ( ! $screen || ! current_user_can( 'activate_plugins' ) ) {
+			return;
 		}
+		$related = in_array( $screen->id, array( 'plugins', 'plugins-network', 'edit-shop_order', 'shop_order', 'woocommerce_page_wc-orders' ), true )
+			|| ( 'woocommerce_page_wc-settings' === $screen->id && AdminSettings::current() );
+		if ( $related ) {
+			echo '<div class="notice notice-warning"><p>' . esc_html( self::requirements_message() ) . '</p></div>';
+		}
+	}
+
+	/** Describe the conditions the user can check before retrying. */
+	private static function requirements_message(): string {
+		return __( 'Customer Reliability for WooCommerce needs WordPress 7.0, WooCommerce 11.2.2, PHP 8.3 or newer, the intl and mbstring extensions, MySQL or MariaDB with InnoDB and GET_LOCK, and the bundled Composer dependencies.', 'customer-reliability-for-woocommerce' );
 	}
 }

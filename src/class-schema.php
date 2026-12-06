@@ -37,6 +37,10 @@ final class Schema {
 			if ( self::VERSION < $version ) {
 				return false;
 			}
+			$engines = array_column( Database::rows( 'SHOW ENGINES' ), 'Support', 'Engine' );
+			if ( ! in_array( $engines['InnoDB'] ?? '', array( 'DEFAULT', 'YES' ), true ) ) {
+				return false;
+			}
 			self::migrate( $version );
 			return update_option( Resources::SCHEMA, self::VERSION, false );
 		} finally {
@@ -52,6 +56,7 @@ final class Schema {
 	private static function migrate( int $version ): void {
 		global $wpdb;
 
+		$charset_collate = $wpdb->get_charset_collate();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- Installation of a CRW-owned table.
 		Database::execute(
 			$wpdb->prepare(
@@ -67,7 +72,7 @@ final class Schema {
 				KEY expiry (kind,created_gmt,record_id)
 				) ENGINE=InnoDB',
 				$wpdb->prefix . Resources::RECORDS
-			)
+			) . ' ' . $charset_collate
 		);
 		if ( $version < 4 ) {
 			self::migrate_events();
@@ -95,7 +100,7 @@ final class Schema {
 			KEY expiry (created_gmt,order_id)
 		) ENGINE=InnoDB',
 				$orders
-			)
+			) . ' ' . $charset_collate
 		);
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- Installation of a CRW-owned table.
@@ -110,7 +115,7 @@ final class Schema {
 			KEY lookup (kind,digest,created_gmt,order_id)
 		) ENGINE=InnoDB',
 				$tokens
-			)
+			) . ' ' . $charset_collate
 		);
 
 		$column = Database::rows( $wpdb->prepare( 'SHOW COLUMNS FROM %i WHERE Field = %s', $orders, 'generation' ) );
@@ -169,7 +174,7 @@ final class Schema {
 				PRIMARY KEY (category_id)
 				) ENGINE=InnoDB',
 				$wpdb->prefix . Resources::EVENT_CATEGORIES
-			)
+			) . ' ' . $wpdb->get_charset_collate()
 		);
 	}
 }

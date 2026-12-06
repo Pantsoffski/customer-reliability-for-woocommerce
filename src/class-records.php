@@ -40,24 +40,26 @@ final class Records {
 	 *
 	 * @param int    $id Order ID.
 	 * @param string $kind Event code.
-	 * @param string $description Optional private description.
+	 * @param mixed  $description Optional private description. Must be a string.
 	 * @return bool|\WP_Error Whether this operation changed a record.
 	 */
-	public static function add_event( int $id, string $kind, string $description = '' ): bool|\WP_Error {
-		return self::write_event( $id, $kind, 'add', '', $description );
+	public static function add_event( int $id, string $kind, mixed $description = '' ): bool|\WP_Error {
+		return is_string( $description ) ? self::write_event( $id, $kind, 'add', '', $description ) : self::invalid_description();
 	}
 
 	/**
 	 * Correct an active event's code while preserving its registration date.
 	 *
-	 * @param int         $id Order ID.
-	 * @param string      $kind Current event code.
-	 * @param string      $replacement New event code.
-	 * @param string|null $description New description, or null to preserve the existing one.
+	 * @param int    $id Order ID.
+	 * @param string $kind Current event code.
+	 * @param string $replacement New event code.
+	 * @param mixed  $description New text, or null to preserve the existing one.
 	 * @return bool|\WP_Error Whether this operation changed a record.
 	 */
-	public static function change_event( int $id, string $kind, string $replacement, ?string $description = null ): bool|\WP_Error {
-		return self::write_event( $id, $kind, 'change', $replacement, $description );
+	public static function change_event( int $id, string $kind, string $replacement, mixed $description = null ): bool|\WP_Error {
+		return null === $description || is_string( $description )
+			? self::write_event( $id, $kind, 'change', $replacement, $description )
+			: self::invalid_description();
 	}
 
 	/**
@@ -300,6 +302,10 @@ final class Records {
 			if ( mb_strlen( $description, 'UTF-8' ) > self::DESCRIPTION_LIMIT || preg_match( '/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/', $description ) ) {
 				return self::invalid_description();
 			}
+			$description = sanitize_textarea_field( $description );
+			if ( mb_strlen( $description, 'UTF-8' ) > self::DESCRIPTION_LIMIT ) {
+				return self::invalid_description();
+			}
 			// Keep the SQL ASCII for WordPress table encoding checks while storing validated UTF-8.
 			$description = bin2hex( $description );
 		}
@@ -416,8 +422,13 @@ final class Records {
 		return new \WP_Error( 'crw_invalid_record', __( 'Choose a supported event or two distinct orders.', 'customer-reliability-for-woocommerce' ) );
 	}
 
-	/** Return a validation error without echoing private text. */
-	private static function invalid_description(): \WP_Error {
+	/**
+	 * Return the common validation error without echoing private text.
+	 *
+	 * @internal Used by the records writer and its AJAX transport.
+	 * @return \WP_Error
+	 */
+	public static function invalid_description(): \WP_Error {
 		return new \WP_Error( 'crw_invalid_record', __( 'Enter a plain-text description with up to 1,000 Unicode characters.', 'customer-reliability-for-woocommerce' ) );
 	}
 }

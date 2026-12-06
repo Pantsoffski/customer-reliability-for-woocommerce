@@ -29,7 +29,8 @@ final class AdminAjax {
 	public static function handle(): void {
 		nocache_headers();
 		header( 'Cache-Control: private, no-store, max-age=0' );
-		if ( 'POST' !== sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Compare against the exact HTTP method.
+		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
 			self::fail( History::denied(), 405 );
 		}
 
@@ -89,8 +90,11 @@ final class AdminAjax {
 	private static function route( int $id, string $operation, string $group ): array|\WP_Error {
 		if ( 'event' === $group ) {
 			$code        = self::field( 'code' );
-			$description = self::description();
-			$result      = match ( $operation ) {
+			$description = 'remove_event' === $operation ? null : self::description();
+			if ( is_wp_error( $description ) ) {
+				return $description;
+			}
+			$result = match ( $operation ) {
 				'add_event' => Records::add_event( $id, $code, $description ?? '' ),
 				'change_event' => Records::change_event( $id, $code, self::field( 'replacement' ), $description ),
 				'remove_event' => Records::remove_event( $id, $code ),
@@ -206,17 +210,22 @@ final class AdminAjax {
 	 * @return string
 	 */
 	private static function field( string $name ): string {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read the nonce and allowlisted scalar parameters for exact validation.
-		$value   = wp_unslash( $_POST[ $name ] ?? '' );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput -- Both grammars reject all escaped characters.
+		$value   = $_POST[ $name ] ?? '';
 		$pattern = in_array( $name, array( 'code', 'replacement' ), true ) ? '/\A[a-z0-9_:-]{0,64}\z/D' : '/\A[a-zA-Z0-9._-]{0,450}\z/D';
+		// No character accepted by either grammar is escaped by WordPress's request slashing.
 		return is_string( $value ) && preg_match( $pattern, $value ) ? $value : '!';
 	}
 
 	/** Preserve the distinction between an omitted description and an empty one. */
-	private static function description(): ?string {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The route verifies the nonce and Records validates exact UTF-8 text before any write.
-		$value = wp_unslash( $_POST['description'] ?? null );
-		return is_string( $value ) ? $value : ( null === $value ? null : "\0" );
+	private static function description(): string|\WP_Error|null {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- The authorized event route calls this reader after verifying the nonce.
+		if ( ! array_key_exists( 'description', $_POST ) ) {
+			return null;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput -- Read the type first, then unslash and pass text to the shared Records sanitizer.
+		$value = $_POST['description'];
+		return is_string( $value ) ? wp_unslash( $value ) : Records::invalid_description();
 	}
 
 	/**

@@ -144,19 +144,19 @@ crw_case( 'Both directions use creation time, deterministic ties and separately 
 	Records::set_pair_excluded( $later, $early, false );
 } );
 
-crw_case( 'Descriptions are optional, exact plain text and limited to 1,000 Unicode code points', static function () use ( $later, $email ): void {
+crw_case( 'Descriptions are optional, sanitized plain text and limited to 1,000 Unicode code points', static function () use ( $later, $email ): void {
 	$code = 'other_issue';
 	$text = "Żółć 😀\n<b>Literal text</b> [example]";
 	crw_same( true, Records::add_event( $later, $code ), 'empty description' );
 	$date = array_column( Records::events( $later ), 'registered_gmt', 'code' )[ $code ];
 	crw_same( true, Records::change_event( $later, $code, $code, $text ), 'description-only edit' );
 	$rows = array_column( Records::events( $later ), null, 'code' );
-	crw_same( $text, $rows[ $code ]['description'], 'exact text without executing syntax' );
+	crw_same( "Żółć 😀\nLiteral text [example]", $rows[ $code ]['description'], 'native sanitizer removes markup and keeps literal shortcode syntax' );
 	crw_same( $date, $rows[ $code ]['registered_gmt'], 'editing does not restart retention' );
 	crw_same( 'crw_event_conflict', Records::change_event( $later, $code, 'cancelled_after_confirmation', 'Unwanted replacement' )->get_error_code(), 'existing category and description protected' );
 	$export = Privacy::export( $email );
 	$fields = array_merge( ...array_column( $export['data'], 'data' ) );
-	crw_assert( str_contains( implode( "\n", array_column( $fields, 'value' ) ), '&lt;b&gt;Literal text&lt;/b&gt;' ), 'authorized export HTML-escapes literal text' );
+	crw_assert( str_contains( implode( "\n", array_column( $fields, 'value' ) ), 'Literal text [example]' ), 'authorized export includes sanitized text' );
 	crw_assert( ! str_contains( wp_json_encode( Privacy::export( 'unrelated@example.invalid' ) ), 'Literal text' ), 'unrelated identity cannot export the text' );
 	crw_same( true, Records::change_event( $later, $code, 'no_contact', str_repeat( '😀', 1000 ) ), 'valid 1,000 Unicode code points' );
 	crw_assert( is_wp_error( Records::change_event( $later, 'no_contact', 'no_contact', str_repeat( '😀', 1001 ) ) ), 'overlong Unicode rejected' );
@@ -172,7 +172,7 @@ crw_case( 'Admin AJAX requires the right nonce, rejects unregistered and malform
 	crw_ajax( $add + array( 'code' => 'other_issue' ), AdminAjax::nonce_action( $early, 'read' ), 403, 'nonce' );
 	$request = array( 'action' => AdminAjax::ACTION, 'order' => $early, 'operation' => 'subsequent' );
 	$body = json_decode( crw_ajax( $request, AdminAjax::nonce_action( $early, 'read' ), 200, 'nonce' ), true, 16, JSON_THROW_ON_ERROR );
-	crw_assert( str_contains( $body['data']['html'], 'Order #' . $later ), 'authorized on-demand direction' );
+	crw_assert( str_contains( $body['data']['html'], 'href="' . esc_url( wc_get_order( $later )->get_edit_order_url() ) . '"' ), 'authorized on-demand direction' );
 	crw_assert( ! isset( $body['data']['events_html'] ), 'forward route does not reload the anchor editor' );
 } );
 

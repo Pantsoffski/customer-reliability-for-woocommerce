@@ -50,10 +50,11 @@ function crw_f4_contact(): array {
 	return array( 'email' => 'f4-' . wp_generate_password( 12, false ) . '@example.invalid', 'phone' => '557' . random_int( 100000, 999999 ), 'country' => 'PL', 'first_name' => 'Iga', 'last_name' => 'Próbna', 'address_1' => 'Testowa ' . random_int( 10000, 99999 ), 'postcode' => '01-234', 'city' => 'Warszawa' );
 }
 
-if ( in_array( $phase, array( 'before', 'after', 'before-g1', 'after-g1' ), true ) ) {
+if ( in_array( $phase, array( 'before', 'after', 'before-g1', 'after-g1', 'before-g4a', 'after-g4a' ), true ) ) {
 	global $wpdb;
 	$g1 = str_ends_with( $phase, '-g1' );
-	$file = ( $g1 ? '/tmp/crw-g1-upgrade-' : '/tmp/crw-f4-upgrade-' ) . $mode . '.json';
+	$g4a = str_ends_with( $phase, '-g4a' );
+	$file = ( $g4a ? '/tmp/crw-g4a-upgrade-' : ( $g1 ? '/tmp/crw-g1-upgrade-' : '/tmp/crw-f4-upgrade-' ) ) . $mode . '.json';
 	$hash = static function () use ( $wpdb ): string {
 		$data = array_map( 'get_option', Resources::OPTIONS );
 		foreach ( Resources::TABLES as $table ) {
@@ -65,9 +66,9 @@ if ( in_array( $phase, array( 'before', 'after', 'before-g1', 'after-g1' ), true
 		return hash( 'sha256', serialize( $data ) );
 	};
 	if ( str_starts_with( $phase, 'before' ) ) {
-		crw_case( 'The active baseline ZIP prepares retained records, descriptions, refund and a partial generation', static function () use ( $file, $hash, $g1 ): void {
+		crw_case( 'The active baseline ZIP prepares retained records, descriptions, refund and a partial generation', static function () use ( $file, $hash, $g1, $g4a ): void {
 			$baseline = get_file_data( WP_PLUGIN_DIR . '/customer-reliability-for-woocommerce/customer-reliability-for-woocommerce.php', array( 'version' => 'Version' ) );
-			crw_same( $g1 ? '0.4.3' : '0.4.2', $baseline['version'], 'exact baseline version' );
+			crw_same( $g4a ? '1.0.0' : ( $g1 ? '0.4.3' : '0.4.2' ), $baseline['version'], 'exact baseline version' );
 			$contact = crw_f4_contact();
 			$older = crw_f4_purchase( $contact, '100', 'PLN', -200 );
 			$anchor = crw_f4_purchase( $contact );
@@ -78,8 +79,9 @@ if ( in_array( $phase, array( 'before', 'after', 'before-g1', 'after-g1' ), true
 			}
 			crw_assert( Records::set_pair_excluded( $anchor->get_id(), $others[8], true ), 'pair correction retained across release' );
 			Privacy::erase_order( $others[7], true );
-			crw_assert( Records::add_event( $older->get_id(), 'other_issue', 'Existing private context.' ), 'existing private description' );
-			if ( $g1 ) {
+			$description = $g4a ? "Legacy <b>literal</b> 😀\n[crw_fixture]" : 'Existing private context.';
+			crw_same( true, Records::add_event( $older->get_id(), 'other_issue', $description ), 'existing private description' );
+			if ( $g1 || $g4a ) {
 				crw_assert( Records::add_event( $anchor->get_id(), 'return_issue', 'Existing return description.' ), 'existing manual return category' );
 				crw_assert( ! is_wp_error( Settings::update( array( 'event_months' => 36, 'note_origin_months' => 24 ) ) ), 'preserve explicit retention configuration' );
 			}
@@ -89,18 +91,33 @@ if ( in_array( $phase, array( 'before', 'after', 'before-g1', 'after-g1' ), true
 			crw_drain();
 			crw_assert( Worker::request_rebuild() && Worker::tick( 3 ), 'partial generation published' );
 			crw_assert( ! Worker::status()['complete'], 'migration snapshot is incomplete' );
-			file_put_contents( $file, wp_json_encode( array( 'hash' => $hash(), 'refund' => $refund->get_id(), 'note' => $note, 'marker' => get_comment_meta( $note, Resources::NOTE_ORIGIN, true ) ) ) );
+			file_put_contents( $file, wp_json_encode( array( 'hash' => $hash(), 'refund' => $refund->get_id(), 'note' => $note, 'order' => $older->get_id(), 'email' => $contact['email'], 'marker' => get_comment_meta( $note, Resources::NOTE_ORIGIN, true ) ) ) );
 		} );
 	} else {
-		crw_case( 'Exact update keeps all CRW resources and original WooCommerce refund data', static function () use ( $file, $hash, $g1 ): void {
+		crw_case( 'Exact update keeps all CRW resources and original WooCommerce refund data', static function () use ( $file, $hash, $g1, $g4a ): void {
 			$old = json_decode( file_get_contents( $file ), true, 16, JSON_THROW_ON_ERROR );
 			$release = get_file_data( WP_PLUGIN_DIR . '/customer-reliability-for-woocommerce/customer-reliability-for-woocommerce.php', array( 'version' => 'Version' ) );
-			crw_same( $g1 ? '1.0.0' : '0.4.3', $release['version'], 'exact release version' );
+			crw_same( $g4a ? '1.0.1' : ( $g1 ? '1.0.0' : '0.4.3' ), $release['version'], 'exact release version' );
 			crw_same( 5, Schema::VERSION, 'no refund schema or migration required' );
 			crw_same( $old['hash'], $hash(), 'all tables and configuration unchanged' );
 			crw_same( $old['marker'], get_comment_meta( $old['note'], Resources::NOTE_ORIGIN, true ), 'provenance marker retained' );
 			crw_same( 20.0, (float) wc_get_order( $old['refund'] )->get_amount(), 'original refund retained' );
 			crw_assert( isset( EventCategories::available()['return_issue'] ), 'fifth built-in category' );
+			if ( $g4a ) {
+				$events = array_column( Records::events( $old['order'] ), null, 'code' );
+				$event  = $events['other_issue'];
+				crw_same( "Legacy <b>literal</b> 😀\n[crw_fixture]", $event['description'], 'historical text kept byte-for-byte' );
+				$request = array( 'action' => AdminAjax::ACTION, 'order' => $old['order'], 'operation' => 'events' );
+				$reply = json_decode( crw_ajax( $request, AdminAjax::nonce_action( $old['order'], 'read' ), 200, 'nonce' ), true, 16, JSON_THROW_ON_ERROR );
+				crw_assert( str_contains( $reply['data']['html'], '&lt;b&gt;literal&lt;/b&gt;' ), 'historical HTML is escaped in the admin' );
+				$export = Privacy::export( $old['email'] );
+				$fields = array_merge( ...array_column( $export['data'], 'data' ) );
+				crw_assert( str_contains( implode( "\n", array_column( $fields, 'value' ) ), '&lt;b&gt;literal&lt;/b&gt;' ), 'historical HTML is escaped in the privacy export' );
+				crw_same( true, Records::change_event( $old['order'], 'other_issue', 'other_issue', $event['description'] ), 'explicit edit applies the new sanitizer' );
+				$edited = array_column( Records::events( $old['order'] ), null, 'code' )['other_issue'];
+				crw_same( "Legacy literal 😀\n[crw_fixture]", $edited['description'], 'edited text is sanitized' );
+				crw_same( $event['registered_gmt'], $edited['registered_gmt'], 'editing keeps the original retention clock' );
+			}
 		} );
 	}
 	crw_done();

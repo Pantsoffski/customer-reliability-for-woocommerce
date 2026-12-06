@@ -1,10 +1,10 @@
 === Customer Reliability for WooCommerce ===
 Contributors: piotr-pesta
 Tags: woocommerce, customer history, order history, refunds, order notes
-Requires at least: 7.0.9
+Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -38,14 +38,18 @@ Staff should record only the information needed to handle the order. Event descr
 
 **Requirements and compatibility**
 
-* WordPress 7.0.9 or later and WooCommerce 11.2.2 or later.
+* WordPress 7.0 or later and WooCommerce 11.2.2 or later. Use current security updates for your WordPress branch.
 * PHP 8.3 or later with intl and mbstring. Private history continuations use Sodium or the compatible API shipped with WordPress.
 * MySQL or MariaDB with InnoDB and `GET_LOCK`. The release was tested with MySQL 8.4 and MariaDB 12.3.
 * Tested through WordPress 7.1.5 and WooCommerce 11.3.1 with both High-Performance Order Storage (HPOS) and the legacy posts-based order storage.
 
 **Source code and builds**
 
-The [source code for version 1.0.0](https://github.com/Pantsoffski/customer-reliability-for-woocommerce/tree/v1.0.0) includes the release builder, locked dependencies and [instructions for reproducing the installation ZIP](https://github.com/Pantsoffski/customer-reliability-for-woocommerce/blob/v1.0.0/BUILD.md).
+The [source tag for 1.0.1](https://github.com/Pantsoffski/customer-reliability-for-woocommerce/tree/v1.0.1) is the reference for the release builder, locked dependencies and [instructions for reproducing the installation ZIP](https://github.com/Pantsoffski/customer-reliability-for-woocommerce/blob/v1.0.1/BUILD.md).
+
+**Translations**
+
+WordPress loads available language packs from its shared plugin languages directory. The installation ZIP uses English source strings and distribution through WordPress.org language packs.
 
 == Installation ==
 
@@ -116,6 +120,13 @@ Deactivation pauses the index and keeps the plugin's data. Uninstalling removes 
 8. Adjust the history period and retention settings from WooCommerce.
 
 == Changelog ==
+
+= 1.0.1 =
+
+* Sanitize newly entered and edited issue descriptions as plain text while preserving their registration dates.
+* Use WordPress table defaults on new installations and report blocked setup during activation.
+* Declare the verified WordPress 7.0 minimum and limit dependency notices to related administration screens.
+* Use the WordPress language-pack directory for translations.
 
 = 1.0.0 =
 

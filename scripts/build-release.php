@@ -65,7 +65,7 @@ $files = [];
 foreach (["$slug.php", 'uninstall.php', 'readme.txt', 'LICENSE', 'composer.json', 'composer.lock'] as $name) {
     $files[$name] = file_get_contents("$project/$name");
 }
-foreach (['src', 'assets', 'languages'] as $directory) {
+foreach (['src', 'assets'] as $directory) {
     add_tree($files, $project, $directory);
 }
 add_tree($files, $deps, "$library/src");

@@ -51,29 +51,38 @@ final class Lifecycle {
 
 	/** Activate the current site. Other network sites initialize on their first request. */
 	public static function activate(): void {
-		if ( Plugin::supported() ) {
-			// phpcs:ignore WordPress.WP.CronInterval.CronSchedulesInterval -- Initial registration of the same bounded worker.
-			add_filter( 'cron_schedules', array( self::class, 'schedules' ) );
-			self::ensure();
+		// phpcs:ignore WordPress.WP.CronInterval.CronSchedulesInterval -- Initial registration of the same bounded worker.
+		add_filter( 'cron_schedules', array( self::class, 'schedules' ) );
+		if ( ! self::ensure() ) {
+			wp_die(
+				esc_html__( 'Customer Reliability for WooCommerce could not start its index. Check that the database supports InnoDB and GET_LOCK, that WordPress can create and alter tables, and that WP-Cron can schedule events. Then try activating again.', 'customer-reliability-for-woocommerce' ),
+				'',
+				array( 'back_link' => true )
+			);
 		}
 	}
 
-	/** Establish the schema, key and one scheduled event. */
-	public static function ensure(): void {
+	/**
+	 * Establish the schema, key and one scheduled event.
+	 *
+	 * @return bool Whether the index can be scheduled.
+	 */
+	public static function ensure(): bool {
 		try {
 			// A storefront request can continue to queue native writes during the additive upgrade.
 			if ( in_array( (int) get_option( Resources::SCHEMA ), array( 3, 4 ), true ) && ! is_admin() && ! wp_doing_cron() && ! ( defined( 'WP_CLI' ) && WP_CLI ) ) {
-				return;
+				return false;
 			}
 			if ( ! Schema::ensure() ) {
-				return;
+				return false;
 			}
 			if ( false === get_option( Resources::KEY ) ) {
 				add_option( Resources::KEY, bin2hex( random_bytes( 32 ) ), '', false );
+				Worker::key();
 			}
 			if ( get_option( Resources::PAUSED ) ) {
 				if ( ! Worker::request_rebuild() ) {
-					return;
+					return false;
 				}
 				delete_option( Resources::PAUSED );
 			}
@@ -93,8 +102,9 @@ final class Lifecycle {
 			}
 		} catch ( \Throwable $exception ) {
 			// An interrupted schema or scheduler operation is retried on the next eligible request.
-			return;
+			return false;
 		}
+		return false !== wp_next_scheduled( Resources::TICK );
 	}
 
 	/**

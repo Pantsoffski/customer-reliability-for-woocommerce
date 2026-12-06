@@ -54,7 +54,7 @@ async function context( login ) {
 			: route.fulfill( { status: 204, body: '' } );
 	} );
 	const page = await instance.newPage();
-	page.on( 'pageerror', ( error ) => errors.push( error.message ) );
+	page.on( 'pageerror', ( error ) => errors.push( page.url() + '\n' + ( error.stack || error.message ) ) );
 	page.on( 'console', ( message ) => {
 		if ( message.type() === 'error' ) {
 			errors.push( message.location().url + ' ' + message.text() );
@@ -95,6 +95,8 @@ async function post( page, id, operation, fields = {}, group = 'read' ) {
 
 async function setLocale( page, locale ) {
 	await page.goto( base + '/wp-admin/profile.php' );
+	// WordPress registers the profile's unload guard before initializing its form on jQuery ready.
+	await page.evaluate( () => new Promise( ( resolve ) => window.jQuery( () => resolve() ) ) );
 	const options = await page.locator( '#locale option' ).evaluateAll( ( elements ) => elements.map( ( option ) => option.value ) );
 	const choice = locale === 'en_US' && ! options.includes( locale ) ? 'site-default' : locale;
 	assert.ok( options.includes( choice ), 'Locale unavailable: ' + choice + '. Installed choices: ' + options.join( ', ' ) );
@@ -103,6 +105,7 @@ async function setLocale( page, locale ) {
 		page.waitForNavigation(),
 		page.locator( '#submit' ).click(),
 	] );
+	await page.evaluate( () => new Promise( ( resolve ) => window.jQuery( () => resolve() ) ) );
 }
 
 async function shots( page ) {
@@ -297,7 +300,14 @@ async function exercise( page ) {
 		await panel.locator( '[data-crw-code="no_contact"]' ).waitFor();
 		await panel.getByText( 'Edit event', { exact: true } ).click();
 		assert.equal( await panel.locator( '.crw-current .crw-event-description b' ).count(), 0 );
-		assert.match( await panel.locator( '.crw-current .crw-event-description' ).innerText(), /<b>Text<\/b>/ );
+		const displayed = await panel.locator( '.crw-current .crw-event-description' ).evaluate( ( element ) => {
+			const text = element.cloneNode( true );
+			for ( const emoji of text.querySelectorAll( 'img.emoji[alt]' ) ) {
+				emoji.replaceWith( document.createTextNode( emoji.alt ) );
+			}
+			return text.textContent;
+		} );
+		assert.equal( displayed, 'Text 😀\nSecond line' );
 		await panel.locator( '[data-crw-code="no_contact"] select' ).selectOption( 'other_issue' );
 		await panel.getByRole( 'button', { name: 'Save change' } ).click();
 		await panel.locator( '[data-crw-code="other_issue"]' ).waitFor();
