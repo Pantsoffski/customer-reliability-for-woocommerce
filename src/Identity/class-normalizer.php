@@ -74,7 +74,7 @@ final class Normalizer {
 		foreach ( $groups as $kind => $values ) {
 			foreach ( array_unique( $values ) as $value ) {
 				if ( '' !== $value ) {
-					$tokens[ $kind ][] = hash_hmac( 'sha256', 'crw:v' . self::VERSION . ":$kind:$value", $key );
+					$tokens[ $kind ][] = hash_hmac( 'sha256', 'custrefo:v' . self::VERSION . ":$kind:$value", $key );
 				}
 			}
 		}

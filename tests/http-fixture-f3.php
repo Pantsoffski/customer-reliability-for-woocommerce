@@ -6,7 +6,7 @@ if ( ! defined( 'DB_NAME' ) || 'crw_b' !== DB_NAME || '1' !== getenv( 'CRW_TEST_
 }
 
 add_action(
-	'crw_register_event_categories_v1',
+	'custrefo_register_event_categories_v1',
 	static function (): void {
 		$mode = get_option( 'crw_f3_extension', 'off' );
 		if ( 'off' === $mode ) {

@@ -1,17 +1,17 @@
-/* global crwAdmin, crwList */
+/* global custrefoAdmin, custrefoList */
 ( function () {
 	'use strict';
 
 	function populateList() {
-		if ( typeof crwList === 'undefined' ) {
+		if ( typeof custrefoList === 'undefined' ) {
 			return;
 		}
-		for ( const slot of document.querySelectorAll( '[data-crw-list-order]' ) ) {
-			const row = crwList[ slot.dataset.crwListOrder ];
+		for ( const slot of document.querySelectorAll( '[data-custrefo-list-order]' ) ) {
+			const row = custrefoList[ slot.dataset.custrefoListOrder ];
 			if ( row && row.url ) {
 				const link = document.createElement( 'a' );
 				link.href = row.url;
-				link.classList.add( 'crw-history-badge', 'crw-badge-' + row.tone );
+				link.classList.add( 'custrefo-history-badge', 'custrefo-badge-' + row.tone );
 				link.textContent = row.label;
 				if ( row.hint ) {
 					link.title = row.hint;
@@ -20,10 +20,10 @@
 				slot.replaceChildren( link );
 				if ( row.counts ) {
 					const counts = document.createElement( 'span' );
-					counts.className = 'crw-list-counts';
+					counts.className = 'custrefo-list-counts';
 					for ( const counter of row.counts ) {
 						const item = document.createElement( 'span' );
-						item.className = 'crw-list-count crw-count-' + counter.style;
+						item.className = 'custrefo-list-count custrefo-count-' + counter.style;
 						item.title = counter.label;
 						const icon = document.createElement( 'span' );
 						icon.className = 'dashicons dashicons-' + counter.icon;
@@ -41,17 +41,17 @@
 	}
 
 	function startPanel( panel ) {
-		const notice = panel.querySelector( '[data-crw-message]' );
-		const history = panel.querySelector( '[data-crw-history]' );
-		const events = panel.querySelector( '[data-crw-events]' );
-		const currentIssue = panel.querySelector( '[data-crw-current-issue]' );
-		const later = panel.querySelector( '[data-crw-later]' );
-		const subsequent = panel.querySelector( '[data-crw-subsequent]' );
-		const notePreference = panel.querySelector( '[data-crw-note-preference]' );
-		const collapsePossible = panel.querySelector( '[data-crw-collapse-possible]' );
+		const notice = panel.querySelector( '[data-custrefo-message]' );
+		const history = panel.querySelector( '[data-custrefo-history]' );
+		const events = panel.querySelector( '[data-custrefo-events]' );
+		const currentIssue = panel.querySelector( '[data-custrefo-current-issue]' );
+		const later = panel.querySelector( '[data-custrefo-later]' );
+		const subsequent = panel.querySelector( '[data-custrefo-subsequent]' );
+		const notePreference = panel.querySelector( '[data-custrefo-note-preference]' );
+		const collapsePossible = panel.querySelector( '[data-custrefo-collapse-possible]' );
 		collapsePossible.checked = false;
-		const exclusions = panel.querySelector( '[data-crw-exclusions]' );
-		const excluded = panel.querySelector( '[data-crw-excluded]' );
+		const exclusions = panel.querySelector( '[data-custrefo-exclusions]' );
+		const excluded = panel.querySelector( '[data-custrefo-excluded]' );
 		const positions = { order: [ '' ], note: [ '' ], later_order: [ '' ], later_note: [ '' ], excluded: [ '' ] };
 		const next = { order: '', note: '', later_order: '', later_note: '', excluded: '' };
 		let busy = false;
@@ -62,13 +62,13 @@
 			const group = [ 'exclude', 'restore' ].includes( operation ) ? 'pair' :
 				( operation.endsWith( '_event' ) ? 'event' : 'read' );
 			const body = new URLSearchParams( {
-				action: crwAdmin.action,
-				order: panel.dataset.crwOrder,
+				action: custrefoAdmin.action,
+				order: panel.dataset.custrefoOrder,
 				operation,
-				nonce: panel.dataset[ 'crw' + group[ 0 ].toUpperCase() + group.slice( 1 ) ],
+				nonce: panel.dataset[ 'custrefo' + group[ 0 ].toUpperCase() + group.slice( 1 ) ],
 				...values,
 			} );
-			const response = await fetch( crwAdmin.ajax, {
+			const response = await fetch( custrefoAdmin.ajax, {
 				method: 'POST',
 				credentials: 'same-origin',
 				mode: 'same-origin',
@@ -78,21 +78,21 @@
 			} );
 			const payload = await response.json();
 			if ( ! response.ok || ! payload.success ) {
-				throw new Error( payload.data?.message || crwAdmin.error );
+				throw new Error( payload.data?.message || custrefoAdmin.error );
 			}
 			return payload.data;
 		}
 
 		function pager( group ) {
-			const widget = panel.querySelector( '[data-crw-pager="' + group + '"]' );
+			const widget = panel.querySelector( '[data-custrefo-pager="' + group + '"]' );
 			const previous = positions[ group ].length > 1;
 			widget.hidden = ! previous && ! next[ group ];
-			widget.querySelector( '[data-crw-page$="-previous"]' ).disabled = ! previous;
-			widget.querySelector( '[data-crw-page$="-next"]' ).disabled = ! next[ group ];
+			widget.querySelector( '[data-custrefo-page$="-previous"]' ).disabled = ! previous;
+			widget.querySelector( '[data-custrefo-page$="-next"]' ).disabled = ! next[ group ];
 		}
 
 		function applyNotePreference() {
-			const sections = panel.querySelectorAll( '.crw-possible-notes' );
+			const sections = panel.querySelectorAll( '.custrefo-possible-notes' );
 			notePreference.hidden = sections.length === 0;
 			for ( const section of sections ) {
 				section.open = ! collapsePossible.checked;
@@ -139,9 +139,9 @@
 
 		function countDescription( textarea ) {
 			const count = Array.from( textarea.value ).length;
-			const limit = Number( textarea.dataset.crwDescription );
-			const field = textarea.closest( '.crw-event-row' );
-			const counter = field.querySelector( '[data-crw-character-count]' );
+			const limit = Number( textarea.dataset.custrefoDescription );
+			const field = textarea.closest( '.custrefo-event-row' );
+			const counter = field.querySelector( '[data-custrefo-character-count]' );
 			counter.textContent = count + ' / ' + limit;
 			textarea.setAttribute( 'aria-invalid', count > limit ? 'true' : 'false' );
 			return count <= limit;
@@ -164,14 +164,14 @@
 				return;
 			}
 			busy = true;
-			panel.classList.add( 'crw-busy' );
-			notice.textContent = crwAdmin.busy;
+			panel.classList.add( 'custrefo-busy' );
+			notice.textContent = custrefoAdmin.busy;
 			try {
 				notice.textContent = ( await action() ) || '';
 			} catch ( error ) {
-				notice.textContent = error.message && error.name === 'Error' ? error.message : crwAdmin.error;
+				notice.textContent = error.message && error.name === 'Error' ? error.message : custrefoAdmin.error;
 			} finally {
-				panel.classList.remove( 'crw-busy' );
+				panel.classList.remove( 'custrefo-busy' );
 				busy = false;
 				if ( ! notice.textContent ) {
 					if ( later.open && ! laterLoaded ) {
@@ -197,39 +197,39 @@
 		}
 
 		panel.addEventListener( 'click', ( event ) => {
-			const button = event.target.closest( 'button[data-crw-page], button[data-crw-operation]' );
+			const button = event.target.closest( 'button[data-custrefo-page], button[data-custrefo-operation]' );
 			if ( ! button || ! panel.contains( button ) ) {
 				return;
 			}
-			if ( button.dataset.crwPage === 'refresh' ) {
+			if ( button.dataset.custrefoPage === 'refresh' ) {
 				run( () => refresh( true ) );
-			} else if ( button.dataset.crwPage ) {
-				const [ group, direction ] = button.dataset.crwPage.split( '-' );
+			} else if ( button.dataset.custrefoPage ) {
+				const [ group, direction ] = button.dataset.custrefoPage.split( '-' );
 				const stack = direction === 'next' ? [ ...positions[ group ], next[ group ] ] : positions[ group ].slice( 0, -1 );
 				run( () => group === 'excluded' ? loadExcluded( stack, true ) : loadHistory( group, stack, true ) );
 			} else {
-				const operation = button.dataset.crwOperation;
+				const operation = button.dataset.custrefoOperation;
 				run( async () => {
 					if ( operation === 'exclude' || operation === 'restore' ) {
-						const result = await request( operation, { cursor: button.dataset.crwCursor } );
+						const result = await request( operation, { cursor: button.dataset.custrefoCursor } );
 						await refresh( operation === 'exclude' );
 						if ( operation === 'restore' ) {
 							( exclusions.hidden ? history : excluded ).focus();
 						}
 						return result.message;
 					}
-					const row = button.closest( '.crw-event-row' );
-					const value = row.querySelector( '[data-crw-event-type]' ).value;
+					const row = button.closest( '.custrefo-event-row' );
+					const value = row.querySelector( '[data-custrefo-event-type]' ).value;
 					if ( ! value && operation === 'add_event' ) {
-						row.querySelector( '[data-crw-event-type]' ).focus();
-						return crwAdmin.choose_event;
+						row.querySelector( '[data-custrefo-event-type]' ).focus();
+						return custrefoAdmin.choose_event;
 					}
-					const fields = { code: row.closest( '[data-crw-code]' )?.dataset.crwCode || value, replacement: value };
+					const fields = { code: row.closest( '[data-custrefo-code]' )?.dataset.custrefoCode || value, replacement: value };
 					if ( operation !== 'remove_event' ) {
-						const textarea = row.querySelector( '[data-crw-description]' );
+						const textarea = row.querySelector( '[data-custrefo-description]' );
 						if ( ! countDescription( textarea ) ) {
 							textarea.focus();
-							return crwAdmin.description_limit;
+							return custrefoAdmin.description_limit;
 						}
 						fields.description = textarea.value;
 					}
@@ -242,14 +242,14 @@
 		} );
 
 		events.addEventListener( 'change', ( event ) => {
-			if ( event.target.matches( '[data-crw-event-type]' ) ) {
-				const help = event.target.closest( '.crw-event-row' ).querySelector( '[data-crw-event-help]' );
+			if ( event.target.matches( '[data-custrefo-event-type]' ) ) {
+				const help = event.target.closest( '.custrefo-event-row' ).querySelector( '[data-custrefo-event-help]' );
 				help.textContent = event.target.selectedOptions[ 0 ]?.dataset.help || '';
 				help.hidden = ! help.textContent;
 			}
 		} );
 		events.addEventListener( 'input', ( event ) => {
-			if ( event.target.matches( '[data-crw-description]' ) ) {
+			if ( event.target.matches( '[data-custrefo-description]' ) ) {
 				countDescription( event.target );
 			}
 		} );
@@ -268,7 +268,7 @@
 	}
 
 	function watchProgress( view ) {
-		if ( view.dataset.crwComplete === '1' ) {
+		if ( view.dataset.custrefoComplete === '1' ) {
 			return;
 		}
 		let timer;
@@ -287,17 +287,17 @@
 			}
 			running = true;
 			try {
-				const response = await fetch( crwAdmin.ajax, {
+				const response = await fetch( custrefoAdmin.ajax, {
 					method: 'POST',
 					mode: 'same-origin',
 					credentials: 'same-origin',
 					redirect: 'error',
 					cache: 'no-store',
 					body: new URLSearchParams( {
-						action: crwAdmin.action,
+						action: custrefoAdmin.action,
 						operation: 'progress',
-						nonce: view.dataset.crwProgress,
-						compact: view.dataset.crwCompact,
+						nonce: view.dataset.custrefoProgress,
+						compact: view.dataset.custrefoCompact,
 					} ),
 				} );
 				if ( response.status === 403 ) {
@@ -313,7 +313,7 @@
 				}
 				interval = 15000;
 				done = payload.data.complete;
-				if ( done && view.dataset.crwCompact === '1' ) {
+				if ( done && view.dataset.custrefoCompact === '1' ) {
 					view.hidden = true;
 				}
 			} catch {
@@ -331,8 +331,8 @@
 	}
 
 	populateList();
-	document.querySelectorAll( '[data-crw-progress]' ).forEach( watchProgress );
-	const panel = document.querySelector( '.crw-panel' );
+	document.querySelectorAll( '[data-custrefo-progress]' ).forEach( watchProgress );
+	const panel = document.querySelector( '.custrefo-panel' );
 	if ( panel ) {
 		startPanel( panel );
 	}

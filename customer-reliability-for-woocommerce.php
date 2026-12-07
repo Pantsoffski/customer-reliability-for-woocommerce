@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Customer Reliability for WooCommerce
  * Description: Find related WooCommerce orders and record private order events.
- * Version: 1.0.1
+ * Version: 1.0.2
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * Requires Plugins: woocommerce

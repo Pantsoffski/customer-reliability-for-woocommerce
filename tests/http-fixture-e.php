@@ -11,7 +11,7 @@ if ( in_array( $crw_fault, array( 'write', 'both' ), true ) ) {
 		'query',
 		static function ( string $sql ): string {
 			global $wpdb;
-			if ( str_starts_with( $sql, 'INSERT INTO `' . $wpdb->prefix . 'crw_wc_orders`' ) ) {
+			if ( str_starts_with( $sql, 'INSERT INTO `' . $wpdb->prefix . 'custrefo_orders`' ) ) {
 				$count = (int) get_option( 'crw_e_fault_count', 0 );
 				update_option( 'crw_e_fault_count', $count + 1, false );
 				throw new RuntimeException( 'Synthetic CRW index write failure.' );
@@ -20,7 +20,7 @@ if ( in_array( $crw_fault, array( 'write', 'both' ), true ) ) {
 		}
 	);
 	if ( 'both' === $crw_fault ) {
-		add_filter( 'pre_update_option_crw_wc_repair_required', static function (): never {
+		add_filter( 'pre_update_option_custrefo_repair_required', static function (): never {
 			$count = (int) get_option( 'crw_e_repair_fault_count', 0 );
 			update_option( 'crw_e_repair_fault_count', $count + 1, false );
 			throw new RuntimeException( 'Synthetic CRW repair option write failure.' );

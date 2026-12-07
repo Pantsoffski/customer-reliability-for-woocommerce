@@ -34,7 +34,7 @@ final class Notes {
 			return $history;
 		}
 		if ( null !== $before_note && $before_note < 1 ) {
-			return new \WP_Error( 'crw_stale_cursor', __( 'Reload the first page of customer history.', 'customer-reliability-for-woocommerce' ) );
+			return new \WP_Error( 'custrefo_stale_cursor', __( 'Reload the first page of customer history.', 'customer-reliability-for-woocommerce' ) );
 		}
 
 		try {

@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 /** Admin wiring and the order panel shell. */
 final class Admin {
 
-	private const HANDLE = 'crw-wc-admin';
+	private const HANDLE = 'custrefo-admin';
 
 	/**
 	 * Root plugin file.
@@ -75,7 +75,7 @@ final class Admin {
 			);
 			wp_localize_script(
 				self::HANDLE,
-				'crwAdmin',
+				'custrefoAdmin',
 				array(
 					'ajax'              => admin_url( 'admin-ajax.php' ),
 					'action'            => AdminAjax::ACTION,
@@ -103,7 +103,7 @@ final class Admin {
 		if ( wp_script_is( self::HANDLE, 'enqueued' ) ) {
 			$rows = OrderList::results();
 			if ( $rows ) {
-				wp_localize_script( self::HANDLE, 'crwList', $rows );
+				wp_localize_script( self::HANDLE, 'custrefoList', $rows );
 			}
 		}
 	}
@@ -155,44 +155,44 @@ final class Admin {
 	public static function box( mixed $native, array $box ): void {
 		$id = $box['args']['order'];
 		?>
-		<div class="crw-panel" data-crw-order="<?php echo esc_attr( (string) $id ); ?>"
-			data-crw-read="<?php echo esc_attr( wp_create_nonce( AdminAjax::nonce_action( $id, 'read' ) ) ); ?>"
-			data-crw-event="<?php echo esc_attr( wp_create_nonce( AdminAjax::nonce_action( $id, 'event' ) ) ); ?>"
-			data-crw-pair="<?php echo esc_attr( wp_create_nonce( AdminAjax::nonce_action( $id, 'pair' ) ) ); ?>">
-			<p class="crw-message" data-crw-message role="status" aria-live="polite"></p>
-			<a href="#crw-current-events" class="crw-current-alert" data-crw-current-issue hidden>
+		<div class="custrefo-panel" data-custrefo-order="<?php echo esc_attr( (string) $id ); ?>"
+			data-custrefo-read="<?php echo esc_attr( wp_create_nonce( AdminAjax::nonce_action( $id, 'read' ) ) ); ?>"
+			data-custrefo-event="<?php echo esc_attr( wp_create_nonce( AdminAjax::nonce_action( $id, 'event' ) ) ); ?>"
+			data-custrefo-pair="<?php echo esc_attr( wp_create_nonce( AdminAjax::nonce_action( $id, 'pair' ) ) ); ?>">
+			<p class="custrefo-message" data-custrefo-message role="status" aria-live="polite"></p>
+			<a href="#custrefo-current-events" class="custrefo-current-alert" data-custrefo-current-issue hidden>
 				<span class="dashicons dashicons-warning" aria-hidden="true"></span>
 				<?php esc_html_e( 'Order issue', 'customer-reliability-for-woocommerce' ); ?>
 			</a>
-			<section class="crw-history">
-				<div class="crw-section-head">
+			<section class="custrefo-history">
+				<div class="custrefo-section-head">
 					<h3><?php esc_html_e( 'Earlier orders and private notes', 'customer-reliability-for-woocommerce' ); ?></h3>
-					<button type="button" class="button" data-crw-page="refresh"><?php esc_html_e( 'Reload history', 'customer-reliability-for-woocommerce' ); ?></button>
+					<button type="button" class="button" data-custrefo-page="refresh"><?php esc_html_e( 'Reload history', 'customer-reliability-for-woocommerce' ); ?></button>
 				</div>
-				<label class="crw-note-preference" data-crw-note-preference hidden>
-					<input type="checkbox" data-crw-collapse-possible>
+				<label class="custrefo-note-preference" data-custrefo-note-preference hidden>
+					<input type="checkbox" data-custrefo-collapse-possible>
 					<?php esc_html_e( 'Collapse possible system messages', 'customer-reliability-for-woocommerce' ); ?>
 				</label>
-				<div data-crw-history tabindex="-1"></div>
+				<div data-custrefo-history tabindex="-1"></div>
 				<?php self::pager( 'order', __( 'Order pages', 'customer-reliability-for-woocommerce' ) ); ?>
 				<?php self::pager( 'note', __( 'Note pages for these orders', 'customer-reliability-for-woocommerce' ) ); ?>
 			</section>
-			<details class="crw-subsequent" data-crw-later>
+			<details class="custrefo-subsequent" data-custrefo-later>
 				<summary>
 					<span class="dashicons dashicons-calendar-alt" aria-hidden="true"></span>
 					<?php esc_html_e( 'Subsequent orders', 'customer-reliability-for-woocommerce' ); ?>
 				</summary>
-				<div data-crw-subsequent tabindex="-1"></div>
+				<div data-custrefo-subsequent tabindex="-1"></div>
 				<?php self::pager( 'later_order', __( 'Subsequent order pages', 'customer-reliability-for-woocommerce' ) ); ?>
 				<?php self::pager( 'later_note', __( 'Note pages for these orders', 'customer-reliability-for-woocommerce' ) ); ?>
 			</details>
-			<section class="crw-current" id="crw-current-events" tabindex="-1">
+			<section class="custrefo-current" id="custrefo-current-events" tabindex="-1">
 				<h3><?php esc_html_e( 'Events on this order', 'customer-reliability-for-woocommerce' ); ?></h3>
-				<div data-crw-events tabindex="-1"></div>
+				<div data-custrefo-events tabindex="-1"></div>
 			</section>
-			<details class="crw-corrections" data-crw-exclusions hidden>
+			<details class="custrefo-corrections" data-custrefo-exclusions hidden>
 				<summary><?php esc_html_e( 'Excluded order pairs', 'customer-reliability-for-woocommerce' ); ?></summary>
-				<div data-crw-excluded tabindex="-1"></div>
+				<div data-custrefo-excluded tabindex="-1"></div>
 				<?php self::pager( 'excluded', __( 'Excluded pair pages', 'customer-reliability-for-woocommerce' ) ); ?>
 			</details>
 			<noscript><p><?php esc_html_e( 'Enable JavaScript to view and edit this history.', 'customer-reliability-for-woocommerce' ); ?></p></noscript>
@@ -208,10 +208,10 @@ final class Admin {
 	 */
 	private static function pager( string $kind, string $label ): void {
 		?>
-		<div class="crw-pager" role="group" aria-label="<?php echo esc_attr( $label ); ?>" data-crw-pager="<?php echo esc_attr( $kind ); ?>" hidden>
+		<div class="custrefo-pager" role="group" aria-label="<?php echo esc_attr( $label ); ?>" data-custrefo-pager="<?php echo esc_attr( $kind ); ?>" hidden>
 			<span><?php echo esc_html( $label ); ?></span>
-			<button type="button" class="button" data-crw-page="<?php echo esc_attr( $kind . '-previous' ); ?>"><?php esc_html_e( 'Previous', 'customer-reliability-for-woocommerce' ); ?></button>
-			<button type="button" class="button" data-crw-page="<?php echo esc_attr( $kind . '-next' ); ?>"><?php esc_html_e( 'Next', 'customer-reliability-for-woocommerce' ); ?></button>
+			<button type="button" class="button" data-custrefo-page="<?php echo esc_attr( $kind . '-previous' ); ?>"><?php esc_html_e( 'Previous', 'customer-reliability-for-woocommerce' ); ?></button>
+			<button type="button" class="button" data-custrefo-page="<?php echo esc_attr( $kind . '-next' ); ?>"><?php esc_html_e( 'Next', 'customer-reliability-for-woocommerce' ); ?></button>
 		</div>
 		<?php
 	}

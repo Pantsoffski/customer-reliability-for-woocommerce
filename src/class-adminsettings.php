@@ -12,8 +12,9 @@ defined( 'ABSPATH' ) || exit;
 /** Reuses WooCommerce's form, messages and settings access. */
 final class AdminSettings {
 
-	public const TAB    = 'crw_history';
-	private const NONCE = 'crw_wc_settings';
+	public const TAB          = 'custrefo_history';
+	private const NONCE       = 'custrefo_save_settings';
+	private const NONCE_FIELD = 'custrefo_settings_nonce';
 
 	/**
 	 * Add an accessible WooCommerce settings tab.
@@ -39,7 +40,7 @@ final class AdminSettings {
 			return $links;
 		}
 		$url = admin_url( 'admin.php?page=wc-settings&tab=' . self::TAB );
-		return array( 'crw_settings' => '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'customer-reliability-for-woocommerce' ) . '</a>' ) + $links;
+		return array( 'custrefo_settings' => '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'customer-reliability-for-woocommerce' ) . '</a>' ) + $links;
 	}
 
 	/**
@@ -60,7 +61,7 @@ final class AdminSettings {
 	 */
 	public static function save_requested( bool $save ): bool {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput -- Compare the literal submitter; WooCommerce validates the request before calling save().
-		return $save || '1' === ( $_POST['crw_rebuild'] ?? '' );
+		return $save || '1' === ( $_POST['custrefo_rebuild'] ?? '' );
 	}
 
 	/** Apply settings or queue an explicitly confirmed rebuild on native POST. */
@@ -69,10 +70,14 @@ final class AdminSettings {
 		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || ! current_user_can( 'manage_woocommerce' ) ) {
 			return;
 		}
-		check_admin_referer( self::NONCE, 'crw_settings_nonce' );
+		$nonce = AdminNonce::post( self::NONCE_FIELD );
+		if ( '' === $nonce || ! wp_verify_nonce( $nonce, self::NONCE ) ) {
+			wp_nonce_ays( self::NONCE );
+			return;
+		}
 		// phpcs:disable WordPress.Security.ValidatedSanitizedInput -- The submitter and each structured setting use exact comparisons with unescaped constants.
-		if ( isset( $_POST['crw_rebuild'] ) ) {
-			if ( ! current_user_can( 'manage_options' ) || '1' !== $_POST['crw_rebuild'] || '1' !== ( $_POST['crw_confirm_rebuild'] ?? '' ) ) {
+		if ( isset( $_POST['custrefo_rebuild'] ) ) {
+			if ( ! current_user_can( 'manage_options' ) || '1' !== $_POST['custrefo_rebuild'] || '1' !== ( $_POST['custrefo_confirm_rebuild'] ?? '' ) ) {
 				\WC_Admin_Settings::add_error( __( 'Confirm the rebuild using an administrator account.', 'customer-reliability-for-woocommerce' ) );
 				return;
 			}
@@ -84,7 +89,7 @@ final class AdminSettings {
 			}
 			return;
 		}
-		$input   = isset( $_POST['crw_windows'] ) && is_array( $_POST['crw_windows'] ) ? $_POST['crw_windows'] : array();
+		$input   = isset( $_POST['custrefo_windows'] ) && is_array( $_POST['custrefo_windows'] ) ? $_POST['custrefo_windows'] : array();
 		$changes = array();
 		foreach ( array_keys( Settings::DEFAULTS ) as $key ) {
 			$value = $input[ $key ] ?? null;
@@ -108,9 +113,9 @@ final class AdminSettings {
 		}
 		$settings = Settings::get();
 		?>
-		<div class="crw-settings">
-			<?php wp_nonce_field( self::NONCE, 'crw_settings_nonce', false ); ?>
-			<section class="crw-settings-index">
+		<div class="custrefo-settings">
+			<?php wp_nonce_field( self::NONCE, self::NONCE_FIELD, false ); ?>
+			<section class="custrefo-settings-index">
 				<h2><?php esc_html_e( 'Order indexing', 'customer-reliability-for-woocommerce' ); ?></h2>
 				<?php AdminProgress::mount(); ?>
 				<?php if ( get_option( Resources::REPAIR ) ) { ?>
@@ -118,20 +123,20 @@ final class AdminSettings {
 				<?php } ?>
 				<?php if ( current_user_can( 'manage_options' ) ) { ?>
 					<p class="description"><?php esc_html_e( 'A rebuild runs in the background and can temporarily limit the available history. It preserves events, exclusions and note provenance.', 'customer-reliability-for-woocommerce' ); ?></p>
-					<p class="crw-rebuild">
-						<label><input type="checkbox" name="crw_confirm_rebuild" value="1"> <?php esc_html_e( 'Confirm index rebuild', 'customer-reliability-for-woocommerce' ); ?></label>
-						<button type="submit" class="button" name="crw_rebuild" value="1"><?php esc_html_e( 'Rebuild index', 'customer-reliability-for-woocommerce' ); ?></button>
+					<p class="custrefo-rebuild">
+						<label><input type="checkbox" name="custrefo_confirm_rebuild" value="1"> <?php esc_html_e( 'Confirm index rebuild', 'customer-reliability-for-woocommerce' ); ?></label>
+						<button type="submit" class="button" name="custrefo_rebuild" value="1"><?php esc_html_e( 'Rebuild index', 'customer-reliability-for-woocommerce' ); ?></button>
 					</p>
 				<?php } ?>
 			</section>
 			<h2><?php esc_html_e( 'History display', 'customer-reliability-for-woocommerce' ); ?></h2>
-			<table class="form-table crw-settings-table" role="presentation">
+			<table class="form-table custrefo-settings-table" role="presentation">
 				<?php self::row( 'history_months', __( 'History period', 'customer-reliability-for-woocommerce' ), __( 'How far back the order panel searches. The index retention period can limit the results.', 'customer-reliability-for-woocommerce' ), $settings ); ?>
 			</table>
-			<details class="crw-settings-retention">
+			<details class="custrefo-settings-retention">
 				<summary><?php esc_html_e( 'Advanced retention settings', 'customer-reliability-for-woocommerce' ); ?></summary>
 				<p><?php esc_html_e( 'Shortening retention can permanently remove expired CRW events, exclusions and provenance. Increasing it later can include older orders in the index, but cannot recover CRW records already removed.', 'customer-reliability-for-woocommerce' ); ?></p>
-				<table class="form-table crw-settings-table" role="presentation">
+				<table class="form-table custrefo-settings-table" role="presentation">
 					<?php
 					self::row( 'retention_months', __( 'Index retention', 'customer-reliability-for-woocommerce' ), __( 'How long CRW keeps derived order signals, measured from the date of the order.', 'customer-reliability-for-woocommerce' ), $settings );
 					self::row( 'event_months', __( 'Event retention', 'customer-reliability-for-woocommerce' ), __( 'Measured from the date an issue was recorded.', 'customer-reliability-for-woocommerce' ), $settings );
@@ -158,12 +163,12 @@ final class AdminSettings {
 	 * @param array  $settings Current values.
 	 */
 	private static function row( string $key, string $label, string $help, array $settings ): void {
-		$id = 'crw-' . $key;
+		$id = 'custrefo-' . $key;
 		?>
 		<tr>
 			<th scope="row"><label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $label ); ?></label></th>
 			<td>
-				<select id="<?php echo esc_attr( $id ); ?>" name="crw_windows[<?php echo esc_attr( $key ); ?>]" aria-describedby="<?php echo esc_attr( $id . '-help' ); ?>">
+				<select id="<?php echo esc_attr( $id ); ?>" name="custrefo_windows[<?php echo esc_attr( $key ); ?>]" aria-describedby="<?php echo esc_attr( $id . '-help' ); ?>">
 					<?php
 					$unlimited = 'note_origin_months' === $key
 						? __( 'While the original note exists', 'customer-reliability-for-woocommerce' )

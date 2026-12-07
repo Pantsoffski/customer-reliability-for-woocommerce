@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 /** Initializes sites lazily and suspends indexing without erasing data. */
 final class Lifecycle {
 
-	public const INTERVAL = 'crw_wc_minute';
+	public const INTERVAL = 'custrefo_minute';
 
 	/**
 	 * Plugin file relative to the installed plugins directory.
@@ -28,7 +28,7 @@ final class Lifecycle {
 	 */
 	public static function register( string $basename ): void {
 		self::$basename = $basename;
-		// phpcs:ignore WordPress.WP.CronInterval.CronSchedulesInterval -- The site lock and 1.5 s work budget bound indexing overhead.
+		// phpcs:ignore WordPress.WP.CronInterval.CronSchedulesInterval -- The site lock and 2.5 s scheduled work budget bound indexing overhead.
 		add_filter( 'cron_schedules', array( self::class, 'schedules' ) );
 		add_action( 'init', array( self::class, 'ensure' ), 30 );
 		add_action( 'wp_initialize_site', array( self::class, 'initialize_site' ), 20 );
@@ -69,10 +69,6 @@ final class Lifecycle {
 	 */
 	public static function ensure(): bool {
 		try {
-			// A storefront request can continue to queue native writes during the additive upgrade.
-			if ( in_array( (int) get_option( Resources::SCHEMA ), array( 3, 4 ), true ) && ! is_admin() && ! wp_doing_cron() && ! ( defined( 'WP_CLI' ) && WP_CLI ) ) {
-				return false;
-			}
 			if ( ! Schema::ensure() ) {
 				return false;
 			}

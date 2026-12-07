@@ -187,7 +187,7 @@ final class OrderList {
 	 */
 	private static function cell( int $id, ?\WC_Order $order ): void {
 		self::$rows[ $id ] = $order;
-		echo '<span data-crw-list-order="' . esc_attr( (string) $id ) . '">—</span>';
+		echo '<span data-custrefo-list-order="' . esc_attr( (string) $id ) . '">—</span>';
 	}
 
 	/**

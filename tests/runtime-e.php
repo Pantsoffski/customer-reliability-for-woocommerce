@@ -43,7 +43,7 @@ if ( 'phone' === $case ) {
 		$order = crw_order( array( 'billing' => array( 'email' => 'sodium-disabled@example.invalid' ) ) );
 		$route = new ReflectionMethod( CustomerReliabilityForWooCommerce\AdminAjax::class, 'route' );
 		$result = $route->invoke( null, $order->get_id(), 'history', 'read' );
-		crw_assert( is_wp_error( $result ) && 'crw_index_unavailable' === $result->get_error_code(), 'generic unavailable response' );
+		crw_assert( is_wp_error( $result ) && 'custrefo_index_unavailable' === $result->get_error_code(), 'generic unavailable response' );
 	} );
 } else {
 	crw_case( "$case Sodium seals and opens real cursor values", static function () use ( $case ): void {

@@ -15,8 +15,15 @@ require __DIR__ . '/bootstrap.php';
 require __DIR__ . '/http-c.php';
 
 const CRW_TEST_PLUGIN = 'customer-reliability-for-woocommerce/customer-reliability-for-woocommerce.php';
-const CRW_TEST_JOB = 'crw_wc_index_tick';
-const CRW_TEST_GROUP = 'crw_wc_index';
+crw_assert( in_array( $args[1] ?? 'current', array( 'legacy', 'current' ), true ), 'known resource profile' );
+define( 'CRW_TEST_PREFIX', 'legacy' === ( $args[1] ?? '' ) ? 'crw_wc' : 'custrefo' );
+define( 'CRW_TEST_JOB', crw_test_resource( 'index_tick' ) );
+define( 'CRW_TEST_GROUP', crw_test_resource( 'index' ) );
+const CRW_TEST_CONTROL_OPTION = 'custrefo_settings_control';
+
+function crw_test_resource( string $name ): string {
+	return CRW_TEST_PREFIX . '_' . $name;
+}
 
 $phase = $args[0] ?? '';
 $path = '/tmp/crw-b-lifecycle-' . get_current_blog_id() . '.json';
@@ -44,7 +51,7 @@ function crw_test_snapshot( array $fixture ): array {
 		'commentmeta' => crw_test_db_rows( $wpdb->commentmeta, 'comment_id', $note ),
 		'users'       => crw_test_db_rows( $wpdb->users, 'ID', $user ),
 		'usermeta'    => crw_test_db_rows( $wpdb->usermeta, 'user_id', $user ),
-		'foreign_option' => get_option( 'crw_wc_settings_control' ),
+		'foreign_option' => get_option( CRW_TEST_CONTROL_OPTION ),
 		'foreign_cron'   => wp_next_scheduled( 'fixture_control_cron' ),
 		'foreign_transient' => get_transient( 'fixture_control_transient' ),
 	);
@@ -74,6 +81,8 @@ function crw_test_job( string $hook, string $group, string $status ): int {
 	if ( 'complete' === $status ) {
 		ActionScheduler::store()->mark_complete( $id );
 	} elseif ( 'canceled' === $status ) {
+		// Record a recent attempt so the scheduler's own age-based cleanup does not erase the control.
+		ActionScheduler::store()->log_execution( $id );
 		ActionScheduler::store()->cancel_action( $id );
 	}
 	return $id;
@@ -81,9 +90,9 @@ function crw_test_job( string $hook, string $group, string $status ): int {
 
 function crw_test_screen_preferences( int $user, bool $include_crw ): void {
 	global $wpdb;
-	$column = $include_crw ? array( 'order_total', 'crw_wc_history' ) : array( 'order_total' );
-	$closed = $include_crw ? array( 'woocommerce-order-notes', 'crw_wc_history' ) : array( 'woocommerce-order-notes' );
-	$order = $include_crw ? 'order_data,crw_wc_history,woocommerce-order-notes' : 'order_data,woocommerce-order-notes';
+	$column = $include_crw ? array( 'order_total', crw_test_resource( 'history' ) ) : array( 'order_total' );
+	$closed = $include_crw ? array( 'woocommerce-order-notes', crw_test_resource( 'history' ) ) : array( 'woocommerce-order-notes' );
+	$order = $include_crw ? 'order_data,' . crw_test_resource( 'history' ) . ',woocommerce-order-notes' : 'order_data,woocommerce-order-notes';
 	foreach ( array( '', $wpdb->prefix ) as $prefix ) {
 		update_user_meta( $user, $prefix . 'manageedit-shop_ordercolumnshidden', $column );
 		update_user_meta( $user, $prefix . 'managewoocommerce_page_wc-orderscolumnshidden', $column );
@@ -95,7 +104,7 @@ function crw_test_screen_preferences( int $user, bool $include_crw ): void {
 
 if ( 'before' === $phase ) {
 	crw_case( 'baseline captured before CRW installation', function () use ( $path, $wpdb ): void {
-		crw_assert( ! crw_test_table( $wpdb->prefix . 'crw_wc_orders' ), 'no existing CRW schema' );
+		crw_assert( ! crw_test_table( $wpdb->prefix . crw_test_resource( 'orders' ) ), 'no existing CRW schema' );
 		$user = wp_create_user( 'fixture_' . wp_generate_password( 12, false ), wp_generate_password() );
 		crw_assert( is_int( $user ), 'native user fixture' );
 		crw_test_screen_preferences( $user, false );
@@ -113,7 +122,7 @@ if ( 'before' === $phase ) {
 		crw_assert( $note > 0, 'native order note' );
 		$ajax_order = crw_order( array( 'billing' => array( 'email' => 'lifecycle-origin@example.invalid' ) ) );
 		add_comment_meta( $note, 'fixture_foreign_meta', 'keep' );
-		update_option( 'crw_wc_settings_control', 'keep', false );
+		update_option( CRW_TEST_CONTROL_OPTION, 'keep', false );
 		set_transient( 'fixture_control_transient', 'keep', WEEK_IN_SECONDS );
 		wp_schedule_single_event( time() + DAY_IN_SECONDS, 'fixture_control_cron' );
 		$foreign = array(
@@ -134,7 +143,7 @@ if ( 'missing' === $phase ) {
 		crw_assert( ! defined( 'WC_VERSION' ), 'WooCommerce is not loaded' );
 		require WP_PLUGIN_DIR . '/' . CRW_TEST_PLUGIN;
 		CustomerReliabilityForWooCommerce\Plugin::boot();
-		crw_assert( ! crw_test_table( $wpdb->prefix . 'crw_wc_orders' ), 'no CRW schema created' );
+		crw_assert( ! crw_test_table( $wpdb->prefix . crw_test_resource( 'orders' ) ), 'no CRW schema created' );
 		crw_same( false, has_action( CRW_TEST_JOB ), 'no worker registered' );
 	} );
 	crw_done();
@@ -168,16 +177,16 @@ if ( 'network-after' === $phase ) {
 		foreach ( get_sites( array( 'fields' => 'ids' ) ) as $id ) {
 			switch_to_blog( (int) $id );
 			try {
-				foreach ( array( 'crw_wc_orders', 'crw_wc_tokens', 'crw_wc_records' ) as $table ) {
+				foreach ( array( crw_test_resource( 'orders' ), crw_test_resource( 'tokens' ), crw_test_resource( 'records' ) ) as $table ) {
 					crw_assert( ! crw_test_table( $wpdb->prefix . $table ), 'owned site table removed' );
 				}
-				crw_same( false, get_option( 'crw_wc_records_maintenance' ), 'site cursor gone' );
+				crw_same( false, get_option( crw_test_resource( 'records_maintenance' ) ), 'site cursor gone' );
 				crw_same( false, wp_next_scheduled( CRW_TEST_JOB ), 'site schedule gone' );
 			} finally {
 				restore_current_blog();
 			}
 		}
-		crw_same( false, get_network_option( get_current_network_id(), 'crw_wc_uninstall_cursor' ), 'network cursor gone' );
+		crw_same( false, get_network_option( get_current_network_id(), crw_test_resource( 'uninstall_cursor' ) ), 'network cursor gone' );
 	} );
 	crw_done();
 	return;
@@ -186,6 +195,22 @@ if ( 'network-after' === $phase ) {
 $fixture = json_decode( file_get_contents( $path ), true, 512, JSON_THROW_ON_ERROR );
 
 switch ( $phase ) {
+	case 'reinstalled':
+		crw_case( 'Fresh installation starts with a new key and rebuilds preserved WooCommerce data', static function () use ( $fixture ): void {
+			crw_same( 'custrefo', CRW_TEST_PREFIX, 'current resource profile' );
+			crw_same( 1, (int) get_option( Resources::SCHEMA ), 'initial version of the new namespace' );
+			crw_assert( Worker::key() !== $fixture['key'], 'new site key, without carrying forward the old value' );
+			crw_same( Settings::DEFAULTS, Settings::get(), 'fresh retention settings' );
+			crw_same( array(), Records::events( $fixture['order'] ), 'old event is not imported' );
+			crw_same( array(), Records::excluded_pairs( $fixture['order'] )['pairs'], 'old correction is not imported' );
+			crw_same( $fixture['ajax_snapshot'], hash( 'sha256', serialize( get_comment( $fixture['ajax_note'] ) ) ), 'old native note stays intact' );
+			crw_same( 25.0, (float) wc_get_order( $fixture['refund'] )->get_amount(), 'original refund still available' );
+			crw_drain();
+			crw_same( Index::READY, (int) Index::projection( $fixture['order'] )['phase'], 'preserved native order reindexed' );
+			crw_assert( ! is_wp_error( Settings::update( array( 'event_months' => 36, 'note_origin_months' => 12 ) ) ), 'operator reapplies retention choices' );
+			crw_same( 36, Settings::get()['event_months'], 'new settings stored under the current namespace' );
+		} );
+		break;
 	case 'seed':
 		crw_case( 'real scheduler contains own pending, complete and canceled jobs', function () use ( &$fixture, $path, $wpdb ): void {
 			crw_drain();
@@ -231,11 +256,11 @@ switch ( $phase ) {
 	case 'paused':
 		crw_case( 'deactivation stops WP-Cron and Action Scheduler without erasing data', function () use ( $fixture, $wpdb ): void {
 			crw_same( false, wp_next_scheduled( CRW_TEST_JOB ), 'own cron event gone' );
-			crw_same( $fixture['key'], get_option( 'crw_wc_hmac_key' ), 'site key preserved' );
-			crw_assert( crw_test_table( $wpdb->prefix . 'crw_wc_tokens' ), 'derived data table preserved' );
-			crw_assert( crw_test_table( $wpdb->prefix . 'crw_wc_records' ), 'records table preserved' );
-			crw_same( 'native_manual_private_v1', get_comment_meta( $fixture['ajax_note'], '_crw_wc_note_origin', true ), 'provenance preserved on deactivation' );
-			crw_assert( get_option( 'crw_wc_paused' ), 'site marked paused' );
+			crw_same( $fixture['key'], get_option( crw_test_resource( 'hmac_key' ) ), 'site key preserved' );
+			crw_assert( crw_test_table( $wpdb->prefix . crw_test_resource( 'tokens' ) ), 'derived data table preserved' );
+			crw_assert( crw_test_table( $wpdb->prefix . crw_test_resource( 'records' ) ), 'records table preserved' );
+			crw_same( 'native_manual_private_v1', get_comment_meta( $fixture['ajax_note'], '_' . crw_test_resource( 'note_origin' ), true ), 'provenance preserved on deactivation' );
+			crw_assert( get_option( crw_test_resource( 'paused' ) ), 'site marked paused' );
 			crw_same( 'canceled', crw_test_db_rows( $wpdb->prefix . 'actionscheduler_actions', 'action_id', $fixture['jobs'][0] )[0]['status'], 'pending own scheduler action canceled' );
 		} );
 		break;
@@ -260,14 +285,15 @@ switch ( $phase ) {
 				crw_same( $fixture['baseline'][ $part ], $digest, 'unchanged native data in ' . $part );
 			}
 			crw_same( false, wp_next_scheduled( CRW_TEST_JOB ), 'own cron gone' );
-			$options = $wpdb->get_col( $wpdb->prepare( 'SELECT option_name FROM %i WHERE option_name LIKE %s AND option_name<>%s', $wpdb->options, $wpdb->esc_like( 'crw_wc_' ) . '%', 'crw_wc_settings_control' ) );
-			crw_same( array(), $options, 'owned options removed' );
-			foreach ( array( 'crw_wc_orders', 'crw_wc_tokens', 'crw_wc_records', 'crw_wc_event_categories' ) as $table ) {
+			foreach ( array( 'schema_version', 'settings', 'hmac_key', 'index_state', 'paused', 'repair_required', 'worker_error', 'records_maintenance', 'scope_changed' ) as $option ) {
+				crw_same( null, get_option( crw_test_resource( $option ), null ), 'exact owned option removed: ' . $option );
+			}
+			foreach ( array( crw_test_resource( 'orders' ), crw_test_resource( 'tokens' ), crw_test_resource( 'records' ), crw_test_resource( 'event_categories' ) ) as $table ) {
 				crw_assert( ! crw_test_table( $wpdb->prefix . $table ), 'owned table and indexes removed' );
 			}
-			crw_same( array(), get_comment_meta( $fixture['ajax_note'], '_crw_wc_note_origin' ), 'only the reserved marker is gone' );
+			crw_same( array(), get_comment_meta( $fixture['ajax_note'], '_' . crw_test_resource( 'note_origin' ) ), 'only the reserved marker is gone' );
 			crw_same( false, get_metadata_by_mid( 'comment', $fixture['orphan'] ), 'an orphaned reserved marker was removed' );
-			crw_same( 'unrelated control', get_comment_meta( $fixture['foreign_comment'], '_crw_wc_note_origin', true ), 'foreign comment metadata retained exactly' );
+			crw_same( 'unrelated control', get_comment_meta( $fixture['foreign_comment'], '_' . crw_test_resource( 'note_origin' ), true ), 'foreign comment metadata retained exactly' );
 			crw_same( $fixture['ajax_snapshot'], hash( 'sha256', serialize( get_comment( $fixture['ajax_note'] ) ) ), 'original AJAX note retained exactly' );
 			foreach ( $fixture['jobs'] as $job ) {
 				crw_same( array(), crw_test_db_rows( $wpdb->prefix . 'actionscheduler_actions', 'action_id', $job ), 'owned action ID removed' );

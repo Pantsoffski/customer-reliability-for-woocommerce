@@ -345,10 +345,10 @@ crw_case( 'WordPress export and erasure isolate registered, guest, shared contac
 	$page2 = $privacy_ajax( 'export', $export_id, $export_index, 2 );
 	crw_assert( ! $page1['done'] && $page2['done'], 'real export drives bounded pages' );
 	$all = array_merge( $page1['data'], $page2['data'] );
-	crw_same( array_map( static fn( int $id ): string => "crw-order-$id", $guest_ids ), array_column( $all, 'item_id' ), 'all and only guest-owned order IDs' );
+	crw_same( array_map( static fn( int $id ): string => "custrefo-order-$id", $guest_ids ), array_column( $all, 'item_id' ), 'all and only guest-owned order IDs' );
 	$json = wp_json_encode( $all );
 	crw_assert( ! str_contains( $json, 'do not export this text' ) && ! str_contains( $json, Worker::key() ), 'export has no raw note or key' );
-	crw_same( array( 'crw-order-' . $owned->get_id(), 'crw-order-' . $same_email->get_id() ), array_column( $export( $user_email )['data'], 'item_id' ), 'account matches native ID even with different billing email' );
+	crw_same( array( 'custrefo-order-' . $owned->get_id(), 'custrefo-order-' . $same_email->get_id() ), array_column( $export( $user_email )['data'], 'item_id' ), 'account matches native ID even with different billing email' );
 	crw_same( array(), $export( $crw_operator->user_email )['data'], 'only acting as operator creates no personal CRW record' );
 	crw_same( false, $erase( $crw_operator->user_email )['items_removed'], 'operator-only request has no records to erase' );
 	$erased1 = $privacy_ajax( 'erase', $erase_id, 1, 1 );

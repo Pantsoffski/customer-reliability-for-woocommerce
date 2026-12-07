@@ -43,7 +43,7 @@ do {
 	crw_assert( $batches < $size + 10, 'bounded benchmark' );
 } while ( ! $state['complete'] );
 crw_same( $size, $state['checked_orders'], 'every native order checked exactly once' );
-crw_same( $size, (int) $wpdb->get_var( 'SELECT COUNT(*) FROM bench_crw_wc_orders WHERE phase=0' ), 'every native order projected' );
+crw_same( $size, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE phase=0', $wpdb->prefix . Resources::ORDERS ) ), 'every native order projected' );
 echo wp_json_encode( array(
 	'version' => Schema::VERSION === 4 ? '0.4.1' : '0.4.0',
 	'orders' => $size, 'opcache' => (bool) ini_get( 'opcache.enable_cli' ), 'interval_us' => $delay,

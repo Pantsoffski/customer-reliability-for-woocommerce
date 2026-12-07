@@ -46,15 +46,15 @@ final class Settings {
 	 */
 	public static function update( array $changes ): array|\WP_Error {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			return new \WP_Error( 'crw_forbidden', __( 'You cannot change customer history settings.', 'customer-reliability-for-woocommerce' ) );
+			return new \WP_Error( 'custrefo_forbidden', __( 'You cannot change customer history settings.', 'customer-reliability-for-woocommerce' ) );
 		}
 		foreach ( $changes as $name => $value ) {
 			if ( ! array_key_exists( $name, self::DEFAULTS ) || ! in_array( $value, self::WINDOWS, true ) ) {
-				return new \WP_Error( 'crw_invalid_settings', __( 'Choose a supported customer history interval.', 'customer-reliability-for-woocommerce' ) );
+				return new \WP_Error( 'custrefo_invalid_settings', __( 'Choose a supported customer history interval.', 'customer-reliability-for-woocommerce' ) );
 			}
 		}
 		if ( ! Resources::acquire() ) {
-			return new \WP_Error( 'crw_busy', __( 'Customer history indexing is busy. Try again shortly.', 'customer-reliability-for-woocommerce' ) );
+			return new \WP_Error( 'custrefo_busy', __( 'Customer history indexing is busy. Try again shortly.', 'customer-reliability-for-woocommerce' ) );
 		}
 		try {
 			wp_cache_delete( Resources::SETTINGS, 'options' );
@@ -66,7 +66,7 @@ final class Settings {
 				$updated['retention_months'] = $updated['history_months'];
 			}
 			if ( $updated !== $current && ! update_option( Resources::SETTINGS, $updated, false ) ) {
-				return new \WP_Error( 'crw_write_failed', __( 'Customer history settings could not be saved.', 'customer-reliability-for-woocommerce' ) );
+				return new \WP_Error( 'custrefo_write_failed', __( 'Customer history settings could not be saved.', 'customer-reliability-for-woocommerce' ) );
 			}
 			return $updated;
 		} finally {

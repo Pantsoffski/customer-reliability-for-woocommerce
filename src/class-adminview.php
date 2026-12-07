@@ -26,7 +26,7 @@ final class AdminView {
 		$range = $page['history_months'] ? self::months( $page['history_months'] ) : __( 'No time limit', 'customer-reliability-for-woocommerce' );
 		?>
 		<?php if ( ! $page['subsequent'] ) { ?>
-		<div class="crw-context">
+		<div class="custrefo-context">
 			<strong><?php echo esc_html( self::index_label( $page['index'] ) ); ?></strong>
 			<span>
 			<?php
@@ -39,7 +39,7 @@ final class AdminView {
 			<?php } ?>
 		</div>
 		<?php } elseif ( ! $page['index']['complete'] ) { ?>
-			<p class="crw-context"><?php echo esc_html( self::index_label( $page['index'] ) ); ?></p>
+			<p class="custrefo-context"><?php echo esc_html( self::index_label( $page['index'] ) ); ?></p>
 		<?php } ?>
 		<?php
 		if ( $page['strong'] && ! $page['subsequent'] ) {
@@ -52,7 +52,7 @@ final class AdminView {
 				$page['subsequent'] => __( 'No subsequent orders found here.', 'customer-reliability-for-woocommerce' ),
 				default => __( 'No earlier orders to show on this page.', 'customer-reliability-for-woocommerce' ),
 			};
-			echo '<p class="crw-empty">' . esc_html( $message ) . '</p>';
+			echo '<p class="custrefo-empty">' . esc_html( $message ) . '</p>';
 			return;
 		}
 
@@ -70,7 +70,7 @@ final class AdminView {
 				$notes[ $note['order_id'] ][] = $note;
 			}
 			?>
-			<section class="crw-matches crw-<?php echo esc_attr( $confidence ); ?>">
+			<section class="custrefo-matches custrefo-<?php echo esc_attr( $confidence ); ?>">
 				<h4><?php echo esc_html( $label ); ?></h4>
 				<?php if ( 'strong' !== $confidence ) { ?>
 					<p class="description"><?php esc_html_e( 'Review this connection before using information from these orders.', 'customer-reliability-for-woocommerce' ); ?></p>
@@ -103,23 +103,23 @@ final class AdminView {
 			array( __( 'With a recorded issue', 'customer-reliability-for-woocommerce' ), $issues, $issues ? 'red' : 'neutral', 'warning', '' ),
 		);
 		?>
-		<div class="crw-summary-heading">
+		<div class="custrefo-summary-heading">
 			<h4><?php esc_html_e( 'Summary of displayed orders', 'customer-reliability-for-woocommerce' ); ?></h4>
 			<span><?php esc_html_e( 'Strong matches on this page', 'customer-reliability-for-woocommerce' ); ?></span>
 		</div>
-		<dl class="crw-metrics">
+		<dl class="custrefo-metrics">
 			<?php foreach ( $stats as list( $label, $total, $tone, $icon, $detail ) ) { ?>
-				<div class="crw-metric crw-tone-<?php echo esc_attr( $tone ); ?>">
+				<div class="custrefo-metric custrefo-tone-<?php echo esc_attr( $tone ); ?>">
 					<dt><span class="dashicons dashicons-<?php echo esc_attr( $icon ); ?>" aria-hidden="true"></span><?php echo esc_html( $label ); ?></dt>
 					<dd><?php echo esc_html( number_format_i18n( $total ) ); ?></dd>
 					<?php if ( '' !== $detail ) { ?>
-						<dd class="crw-metric-detail"><bdi><?php echo esc_html( $detail ); ?></bdi></dd>
+						<dd class="custrefo-metric-detail"><bdi><?php echo esc_html( $detail ); ?></bdi></dd>
 					<?php } ?>
 				</div>
 			<?php } ?>
 		</dl>
 		<?php if ( $counts['unknown'] ) { ?>
-			<p class="crw-refund-scope">
+			<p class="custrefo-refund-scope">
 			<?php
 				/* translators: %s: number of orders with unknown refund scope. */
 				echo esc_html( sprintf( _n( '%s order with unknown refund scope', '%s orders with unknown refund scope', $counts['unknown'], 'customer-reliability-for-woocommerce' ), number_format_i18n( $counts['unknown'] ) ) );
@@ -137,9 +137,9 @@ final class AdminView {
 	public static function events( array $events ): void {
 		foreach ( $events as $event ) {
 			?>
-			<article class="crw-current-event" data-crw-code="<?php echo esc_attr( $event['code'] ); ?>">
+			<article class="custrefo-current-event" data-custrefo-code="<?php echo esc_attr( $event['code'] ); ?>">
 				<?php self::event_details( $event ); ?>
-				<details class="crw-edit-event">
+				<details class="custrefo-edit-event">
 					<summary><?php esc_html_e( 'Edit event', 'customer-reliability-for-woocommerce' ); ?></summary>
 					<?php self::event_form( $event['code'], $event['description'] ); ?>
 				</details>
@@ -147,7 +147,7 @@ final class AdminView {
 			<?php
 		}
 		?>
-		<details class="crw-add-event">
+		<details class="custrefo-add-event">
 			<summary><?php esc_html_e( 'Record an issue', 'customer-reliability-for-woocommerce' ); ?></summary>
 			<?php self::event_form( '', '' ); ?>
 		</details>
@@ -161,29 +161,29 @@ final class AdminView {
 	 * @param string $description Stored private text.
 	 */
 	private static function event_form( string $code, string $description ): void {
-		$id   = wp_unique_id( 'crw-description-' );
+		$id   = wp_unique_id( 'custrefo-description-' );
 		$help = '' !== $code ? EventCategories::get( $code )['help'] : '';
 		?>
-		<div class="crw-event-row">
-			<label class="crw-event-label">
+		<div class="custrefo-event-row">
+			<label class="custrefo-event-label">
 				<?php esc_html_e( 'Event type', 'customer-reliability-for-woocommerce' ); ?>
 				<?php self::event_select( $code, $id . '-category' ); ?>
 			</label>
-			<p class="crw-event-help" id="<?php echo esc_attr( $id . '-category' ); ?>" data-crw-event-help <?php echo '' === $help ? 'hidden' : ''; ?>><?php echo esc_html( $help ); ?></p>
-			<label class="crw-event-label" for="<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Event description (optional)', 'customer-reliability-for-woocommerce' ); ?></label>
-			<textarea id="<?php echo esc_attr( $id ); ?>" data-crw-description="<?php echo esc_attr( (string) Records::DESCRIPTION_LIMIT ); ?>" rows="3"
+			<p class="custrefo-event-help" id="<?php echo esc_attr( $id . '-category' ); ?>" data-custrefo-event-help <?php echo '' === $help ? 'hidden' : ''; ?>><?php echo esc_html( $help ); ?></p>
+			<label class="custrefo-event-label" for="<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Event description (optional)', 'customer-reliability-for-woocommerce' ); ?></label>
+			<textarea id="<?php echo esc_attr( $id ); ?>" data-custrefo-description="<?php echo esc_attr( (string) Records::DESCRIPTION_LIMIT ); ?>" rows="3"
 				aria-describedby="<?php echo esc_attr( $id . '-count ' . $id . '-privacy' ); ?>"
 				placeholder="<?php esc_attr_e( 'Briefly describe what happened…', 'customer-reliability-for-woocommerce' ); ?>"><?php echo esc_textarea( $description ); ?></textarea>
-			<div class="crw-editor-meta">
+			<div class="custrefo-editor-meta">
 				<p id="<?php echo esc_attr( $id . '-privacy' ); ?>" class="description"><?php esc_html_e( 'Only authorized staff can see this description in the store admin. Record only what you need to handle this order.', 'customer-reliability-for-woocommerce' ); ?></p>
-				<span id="<?php echo esc_attr( $id . '-count' ); ?>" data-crw-character-count><?php echo esc_html( mb_strlen( $description, 'UTF-8' ) . ' / ' . Records::DESCRIPTION_LIMIT ); ?></span>
+				<span id="<?php echo esc_attr( $id . '-count' ); ?>" data-custrefo-character-count><?php echo esc_html( mb_strlen( $description, 'UTF-8' ) . ' / ' . Records::DESCRIPTION_LIMIT ); ?></span>
 			</div>
-			<div class="crw-editor-actions">
+			<div class="custrefo-editor-actions">
 				<?php if ( '' === $code ) { ?>
-					<button type="button" class="button button-primary" data-crw-operation="add_event"><?php esc_html_e( 'Add event', 'customer-reliability-for-woocommerce' ); ?></button>
+					<button type="button" class="button button-primary" data-custrefo-operation="add_event"><?php esc_html_e( 'Add event', 'customer-reliability-for-woocommerce' ); ?></button>
 				<?php } else { ?>
-					<button type="button" class="button button-primary" data-crw-operation="change_event"><?php esc_html_e( 'Save change', 'customer-reliability-for-woocommerce' ); ?></button>
-					<button type="button" class="button-link-delete" data-crw-operation="remove_event"><?php esc_html_e( 'Remove event', 'customer-reliability-for-woocommerce' ); ?></button>
+					<button type="button" class="button button-primary" data-custrefo-operation="change_event"><?php esc_html_e( 'Save change', 'customer-reliability-for-woocommerce' ); ?></button>
+					<button type="button" class="button-link-delete" data-custrefo-operation="remove_event"><?php esc_html_e( 'Remove event', 'customer-reliability-for-woocommerce' ); ?></button>
 				<?php } ?>
 			</div>
 		</div>
@@ -198,10 +198,10 @@ final class AdminView {
 	private static function event_details( array $event ): void {
 		$category = EventCategories::get( $event['code'] );
 		?>
-		<div class="crw-event-details crw-tone-<?php echo esc_attr( $category['tone'] ); ?>">
-			<div class="crw-event-title">
+		<div class="custrefo-event-details custrefo-tone-<?php echo esc_attr( $category['tone'] ); ?>">
+			<div class="custrefo-event-title">
 				<strong><span class="dashicons dashicons-<?php echo esc_attr( $category['icon'] ); ?>" aria-hidden="true"></span><?php echo esc_html( $category['label'] ); ?></strong>
-				<span class="crw-date">
+				<span class="custrefo-date">
 				<?php
 					/* translators: %s: original event registration dates. */
 					echo esc_html( sprintf( __( 'Recorded %s', 'customer-reliability-for-woocommerce' ), self::event_dates( $event ) ) );
@@ -209,7 +209,7 @@ final class AdminView {
 				</span>
 			</div>
 			<?php if ( '' !== $event['description'] ) { ?>
-				<p class="crw-event-description"><?php echo esc_html( $event['description'] ); ?></p>
+				<p class="custrefo-event-description"><?php echo esc_html( $event['description'] ); ?></p>
 			<?php } ?>
 		</div>
 		<?php
@@ -227,12 +227,12 @@ final class AdminView {
 			return;
 		}
 		?>
-		<ul class="crw-excluded">
+		<ul class="custrefo-excluded">
 			<?php foreach ( $pairs as $pair ) { ?>
 				<li>
 					<?php self::order_link( $pair ); ?>
 					<span><?php echo esc_html( self::date( $pair['created_gmt'] ) ); ?></span>
-					<button type="button" class="button" data-crw-operation="restore" data-crw-cursor="<?php echo esc_attr( $cursor->issue( 'restore', array( 'other' => $pair['id'] ) ) ); ?>"><?php esc_html_e( 'Restore matching', 'customer-reliability-for-woocommerce' ); ?></button>
+					<button type="button" class="button" data-custrefo-operation="restore" data-custrefo-cursor="<?php echo esc_attr( $cursor->issue( 'restore', array( 'other' => $pair['id'] ) ) ); ?>"><?php esc_html_e( 'Restore matching', 'customer-reliability-for-woocommerce' ); ?></button>
 				</li>
 			<?php } ?>
 		</ul>
@@ -274,11 +274,11 @@ final class AdminView {
 	 */
 	private static function order( array $order, array $events, array $notes, array $refund, AdminCursor $cursor ): void {
 		?>
-		<article class="crw-order">
-			<header class="crw-order-head">
+		<article class="custrefo-order">
+			<header class="custrefo-order-head">
 				<h5><?php self::order_link( $order ); ?></h5>
-				<span class="crw-status crw-tone-<?php echo esc_attr( self::status_tone( $order['status'] ) ); ?>"><?php echo esc_html( wc_get_order_status_name( $order['status'] ) ); ?></span>
-				<span class="crw-date"><span class="screen-reader-text"><?php esc_html_e( 'Order placed', 'customer-reliability-for-woocommerce' ); ?> </span><?php echo esc_html( self::date( $order['created_gmt'] ) ); ?></span>
+				<span class="custrefo-status custrefo-tone-<?php echo esc_attr( self::status_tone( $order['status'] ) ); ?>"><?php echo esc_html( wc_get_order_status_name( $order['status'] ) ); ?></span>
+				<span class="custrefo-date"><span class="screen-reader-text"><?php esc_html_e( 'Order placed', 'customer-reliability-for-woocommerce' ); ?> </span><?php echo esc_html( self::date( $order['created_gmt'] ) ); ?></span>
 			</header>
 			<?php
 			if ( $refund && Refunds::NONE !== $refund['state'] ) {
@@ -287,7 +287,7 @@ final class AdminView {
 			$evidence = self::evidence( $order['basis'] );
 			if ( $evidence ) {
 				?>
-				<p class="crw-evidence description">
+				<p class="custrefo-evidence description">
 				<?php
 					/* translators: %s: list of matching signals. */
 					echo esc_html( sprintf( __( 'Matching signals: %s', 'customer-reliability-for-woocommerce' ), implode( ', ', $evidence ) ) );
@@ -308,7 +308,7 @@ final class AdminView {
 			}
 			if ( $events ) {
 				?>
-				<ul class="crw-order-events">
+				<ul class="custrefo-order-events">
 					<?php foreach ( $events as $event ) { ?>
 						<li><?php self::event_details( $event ); ?></li>
 					<?php } ?>
@@ -331,7 +331,7 @@ final class AdminView {
 				/* translators: %s: number of possible system messages for this order on the current notes page. */
 				$label = _n( '%s possible system message on this page', '%s possible system messages on this page', $total, 'customer-reliability-for-woocommerce' );
 				?>
-				<details class="crw-possible-notes" open>
+				<details class="custrefo-possible-notes" open>
 					<summary><?php echo esc_html( sprintf( $label, number_format_i18n( $total ) ) ); ?></summary>
 					<?php
 					foreach ( $possible as $note ) {
@@ -344,7 +344,7 @@ final class AdminView {
 			if ( $routine ) {
 				$total = count( $routine );
 				?>
-				<details class="crw-routine">
+				<details class="custrefo-routine">
 					<summary>
 					<?php
 						/* translators: %s: number of recognized routine notes on this page. */
@@ -359,7 +359,7 @@ final class AdminView {
 				<?php
 			}
 			?>
-			<button type="button" class="button-link crw-pair-button" data-crw-operation="exclude" data-crw-cursor="<?php echo esc_attr( $cursor->issue( 'exclude', array( 'other' => $order['id'] ) ) ); ?>"><?php esc_html_e( 'Exclude match', 'customer-reliability-for-woocommerce' ); ?></button>
+			<button type="button" class="button-link custrefo-pair-button" data-custrefo-operation="exclude" data-custrefo-cursor="<?php echo esc_attr( $cursor->issue( 'exclude', array( 'other' => $order['id'] ) ) ); ?>"><?php esc_html_e( 'Exclude match', 'customer-reliability-for-woocommerce' ); ?></button>
 		</article>
 		<?php
 	}
@@ -376,10 +376,10 @@ final class AdminView {
 			default => __( 'Refund scope unknown', 'customer-reliability-for-woocommerce' ),
 		};
 		?>
-		<div class="crw-refund crw-tone-<?php echo Refunds::UNKNOWN === $refund['state'] ? 'neutral' : 'orange'; ?>">
+		<div class="custrefo-refund custrefo-tone-<?php echo Refunds::UNKNOWN === $refund['state'] ? 'neutral' : 'orange'; ?>">
 			<strong><span class="dashicons dashicons-undo" aria-hidden="true"></span><bdi><?php echo esc_html( $label ); ?></bdi></strong>
 			<?php if ( $refund['amount'] && $refund['currency'] ) { ?>
-				<span class="crw-refund-values"><bdi>
+				<span class="custrefo-refund-values"><bdi>
 				<?php
 				$args = array( 'currency' => $refund['currency'] );
 				if ( '' !== $refund['total'] ) {
@@ -390,7 +390,7 @@ final class AdminView {
 				}
 				?>
 				</bdi><?php if ( self::currency_needs_code( $refund['currency'] ) ) { ?>
-					<bdi class="crw-refund-currency" dir="ltr"><?php echo esc_html( $refund['currency'] ); ?></bdi>
+					<bdi class="custrefo-refund-currency" dir="ltr"><?php echo esc_html( $refund['currency'] ); ?></bdi>
 				<?php } ?>
 				</span>
 				<bdi>
@@ -446,9 +446,9 @@ final class AdminView {
 		$text = preg_replace( '~<br\s*/?>|</(?:p|div|li|blockquote)>~i', "\n", $note['content'] );
 		$text = trim( html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 		?>
-		<div class="crw-note <?php echo NoteClassifier::MANUAL === $note['origin'] ? 'crw-note-manual' : ''; ?>">
-			<p class="crw-note-meta"><strong><?php echo esc_html( $label ); ?></strong> <span><?php echo esc_html( self::date( $note['created_gmt'] ) ); ?></span></p>
-			<p class="crw-note-content"><?php echo esc_html( $text ); ?></p>
+		<div class="custrefo-note <?php echo NoteClassifier::MANUAL === $note['origin'] ? 'custrefo-note-manual' : ''; ?>">
+			<p class="custrefo-note-meta"><strong><?php echo esc_html( $label ); ?></strong> <span><?php echo esc_html( self::date( $note['created_gmt'] ) ); ?></span></p>
+			<p class="custrefo-note-content"><?php echo esc_html( $text ); ?></p>
 		</div>
 		<?php
 	}
@@ -492,7 +492,7 @@ final class AdminView {
 			$choices = array( $code => EventCategories::get( $code ) ) + $choices;
 		}
 		?>
-		<select data-crw-event-type aria-describedby="<?php echo esc_attr( $help_id ); ?>">
+		<select data-custrefo-event-type aria-describedby="<?php echo esc_attr( $help_id ); ?>">
 			<?php if ( '' === $code ) { ?>
 				<option value=""><?php esc_html_e( 'Select an event', 'customer-reliability-for-woocommerce' ); ?></option>
 			<?php } ?>

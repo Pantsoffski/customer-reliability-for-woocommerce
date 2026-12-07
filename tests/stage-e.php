@@ -38,9 +38,9 @@ function crw_e_badge( string $url, int $current, int $prior, string $tone, strin
 		$page = wp_remote_get( $url, array( 'timeout' => 15, 'redirection' => 0, 'headers' => array( 'Cookie' => $cookie ) ) );
 		crw_same( 200, wp_remote_retrieve_response_code( $page ), 'native list HTTP status ' . wp_remote_retrieve_header( $page, 'location' ) );
 		$html = wp_remote_retrieve_body( $page );
-		crw_assert( str_contains( $html, 'data-crw-list-order="' . $current . '"' ), 'anchor is on the rendered native page' );
-		crw_assert( ! str_contains( $html, 'data-crw-list-order="' . $prior . '"' ), 'historical order is off-page' );
-		crw_assert( preg_match( '/var crwList = (\{[^\n]+\});/', $html, $matches ), 'native summary response' );
+		crw_assert( str_contains( $html, 'data-custrefo-list-order="' . $current . '"' ), 'anchor is on the rendered native page' );
+		crw_assert( ! str_contains( $html, 'data-custrefo-list-order="' . $prior . '"' ), 'historical order is off-page' );
+		crw_assert( preg_match( '/var custrefoList = (\{[^\n]+\});/', $html, $matches ), 'native summary response' );
 		$badges = json_decode( $matches[1], true, 512, JSON_THROW_ON_ERROR );
 		crw_same( $tone, $badges[ $current ]['tone'], 'badge class' );
 		crw_same( $label, $badges[ $current ]['label'], 'badge text' );

@@ -116,7 +116,7 @@ final class Worker {
 	 */
 	public static function rebuild(): bool|\WP_Error {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			return new \WP_Error( 'crw_forbidden', __( 'You cannot rebuild the customer history index.', 'customer-reliability-for-woocommerce' ) );
+			return new \WP_Error( 'custrefo_forbidden', __( 'You cannot rebuild the customer history index.', 'customer-reliability-for-woocommerce' ) );
 		}
 		return self::request_rebuild();
 	}

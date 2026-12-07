@@ -92,7 +92,7 @@ crw_case( 'bounded backfill, interruption, resume and creation after high-water 
 	crw_assert( ! $state['complete'] && $state['cursor'] > 0 && $state['cursor'] < $state['high_water'], 'partial progress persisted' );
 	$new = crw_order( array( 'date' => $now + 10, 'billing' => $contact ) );
 	crw_assert( $new->get_id() > $state['high_water'], 'created after the historical range was captured' );
-	crw_drain( 7 );
+	crw_drain( 7, 400 );
 	crw_same( Index::READY, (int) Index::projection( $new->get_id() )['phase'], 'new order indexed through dirty queue' );
 	crw_same( $state['generation'], Worker::status()['generation'], 'same generation resumed' );
 } );
@@ -274,15 +274,16 @@ crw_case( 'manual rebuild, custom statuses, deduplication and data minimization'
 	}
 } );
 
-crw_case( 'additive schema migration retains existing rows', function (): void {
+crw_case( 'the initial schema can replay after table creation but before the version checkpoint', function (): void {
 	global $wpdb;
 	$orders = $wpdb->prefix . Resources::ORDERS;
-	Database::execute( $wpdb->prepare( 'ALTER TABLE %i DROP KEY generation, DROP COLUMN generation', $orders ) );
-	update_option( Resources::SCHEMA, 1, false );
-	crw_assert( Schema::ensure(), 'v1 fixture migrated' );
-	crw_same( Schema::VERSION, (int) get_option( Resources::SCHEMA ), 'schema version advanced' );
-	$rows = Database::rows( $wpdb->prepare( 'SELECT COUNT(*) AS n FROM %i', $orders ) );
-	crw_assert( (int) $rows[0]['n'] > 0, 'existing projections preserved' );
+	$sql = $wpdb->prepare( 'SELECT order_id,HEX(revision) AS revision,generation,phase,created_gmt FROM %i ORDER BY order_id', $orders );
+	$before = Database::rows( $sql );
+	crw_assert( $before, 'existing projections' );
+	delete_option( Resources::SCHEMA );
+	crw_assert( Schema::ensure(), 'interrupted install checkpoint can be retried' );
+	crw_same( Schema::VERSION, (int) get_option( Resources::SCHEMA ), 'version published' );
+	crw_same( hash( 'sha256', serialize( $before ) ), hash( 'sha256', serialize( Database::rows( $sql ) ) ), 'existing projections untouched by the retry' );
 	crw_drain();
 } );
 

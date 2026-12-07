@@ -113,7 +113,7 @@ final class Privacy {
 				$data[] = array(
 					'group_id'    => self::SLUG,
 					'group_label' => __( 'Customer Reliability for WooCommerce', 'customer-reliability-for-woocommerce' ),
-					'item_id'     => 'crw-order-' . $id,
+					'item_id'     => 'custrefo-order-' . $id,
 					'data'        => $fields,
 				);
 			}

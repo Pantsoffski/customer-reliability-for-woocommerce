@@ -26,10 +26,10 @@ final class AdminProgress {
 			return;
 		}
 		?>
-		<div class="crw-progress" role="status" aria-live="polite"
-			data-crw-progress="<?php echo esc_attr( wp_create_nonce( AdminAjax::nonce_action( 0, 'progress' ) ) ); ?>"
-			data-crw-complete="<?php echo $state['complete'] ? '1' : '0'; ?>"
-			data-crw-compact="<?php echo $compact ? '1' : '0'; ?>">
+		<div class="custrefo-progress" role="status" aria-live="polite"
+			data-custrefo-progress="<?php echo esc_attr( wp_create_nonce( AdminAjax::nonce_action( 0, 'progress' ) ) ); ?>"
+			data-custrefo-complete="<?php echo $state['complete'] ? '1' : '0'; ?>"
+			data-custrefo-compact="<?php echo $compact ? '1' : '0'; ?>">
 			<?php self::render( $state, $compact ); ?>
 		</div>
 		<?php
@@ -81,10 +81,10 @@ final class AdminProgress {
 			default => 'blue',
 		};
 		?>
-		<div class="crw-progress-body crw-tone-<?php echo esc_attr( $tone ); ?>">
-		<strong class="crw-progress-title"><span class="dashicons dashicons-<?php echo $state['complete'] ? 'yes-alt' : 'clock'; ?>" aria-hidden="true"></span><?php echo esc_html( $label ); ?></strong>
+		<div class="custrefo-progress-body custrefo-tone-<?php echo esc_attr( $tone ); ?>">
+		<strong class="custrefo-progress-title"><span class="dashicons dashicons-<?php echo $state['complete'] ? 'yes-alt' : 'clock'; ?>" aria-hidden="true"></span><?php echo esc_html( $label ); ?></strong>
 		<?php if ( null !== $total ) { ?>
-			<span class="crw-progress-number">
+			<span class="custrefo-progress-number">
 				<?php
 				/* translators: 1: processed orders, 2: total orders, 3: completion percentage. */
 				echo esc_html( sprintf( __( '%1$s / %2$s · %3$s%%', 'customer-reliability-for-woocommerce' ), number_format_i18n( $done ), number_format_i18n( $total ), number_format_i18n( $total ? 100 * $done / $total : 100, 1 ) ) );

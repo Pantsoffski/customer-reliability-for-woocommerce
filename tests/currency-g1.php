@@ -27,7 +27,7 @@ function crw_g1_currency_orders( string $currency, string $total, string $amount
 
 function crw_g1_currency_html( int $id ): string {
 	$reply = json_decode( crw_ajax( array( 'action' => AdminAjax::ACTION, 'order' => $id, 'operation' => 'history' ), AdminAjax::nonce_action( $id, 'read' ), 200, 'nonce' ), true, 16, JSON_THROW_ON_ERROR );
-	crw_assert( $reply['success'] && str_contains( $reply['data']['html'], 'class="crw-refund ' ), 'authorized refund card' );
+	crw_assert( $reply['success'] && str_contains( $reply['data']['html'], 'class="custrefo-refund ' ), 'authorized refund card' );
 	return $reply['data']['html'];
 }
 
@@ -35,7 +35,7 @@ function crw_g1_check_amount( string $html, string $currency, string $total, str
 	foreach ( array( $amount, $total ) as $value ) {
 		crw_assert( str_contains( $html, wp_kses_post( wc_price( $value, array( 'currency' => $currency ) ) ) ), 'native price for this order currency and settings' );
 	}
-	crw_same( $iso, str_contains( $html, 'class="crw-refund-currency" dir="ltr">' . $currency . '</bdi>' ), 'currency code only for an ambiguous symbol' );
+	crw_same( $iso, str_contains( $html, 'class="custrefo-refund-currency" dir="ltr">' . $currency . '</bdi>' ), 'currency code only for an ambiguous symbol' );
 }
 
 $fields = array( 'woocommerce_currency', 'woocommerce_currency_pos', 'woocommerce_price_decimal_sep', 'woocommerce_price_thousand_sep', 'woocommerce_price_num_decimals' );
@@ -86,7 +86,7 @@ try {
 			$html = crw_g1_currency_html( $anchor );
 			$view = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 			crw_assert( 1 === preg_match( '/25,000\h+CA\$/u', $view ), 'native filter changes precision, position and symbol without a duplicate code' );
-			crw_assert( ! str_contains( $html, 'crw-refund-currency' ), 'unambiguous filtered symbol' );
+			crw_assert( ! str_contains( $html, 'custrefo-refund-currency' ), 'unambiguous filtered symbol' );
 		} finally {
 			delete_option( 'crw_g1_currency_fixture' );
 		}

@@ -63,15 +63,15 @@ if ( in_array( $bench, array( 'on', 'off' ), true ) ) {
 			return $caps;
 		}, PHP_INT_MAX, 3 );
 	} else {
-		foreach ( array( 'admin_footer', 'crw_wc_list_scope_ready', 'crw_wc_list_summaries_ready' ) as $point ) {
+		foreach ( array( 'admin_footer', 'custrefo_list_scope_ready', 'custrefo_list_summaries_ready' ) as $point ) {
 			add_action( $point, static function () use ( &$crw_phase, $point ): void { $crw_phase[$point] = hrtime( true ); }, -1000 );
 		}
-		add_action( 'crw_wc_history_candidates_loaded', static function () use ( &$crw_auth ): void {
+		add_action( 'custrefo_history_candidates_loaded', static function () use ( &$crw_auth ): void {
 			global $wpdb;
 			$crw_auth['start'] = hrtime( true );
 			$crw_auth['initial_queries'] = $wpdb->num_queries;
 		} );
-		add_action( 'crw_wc_history_candidates_authorized', static function () use ( &$crw_auth ): void {
+		add_action( 'custrefo_history_candidates_authorized', static function () use ( &$crw_auth ): void {
 			global $wpdb;
 			$crw_auth['ms'] += ( hrtime( true ) - $crw_auth['start'] ) / 1e6;
 			$crw_auth['queries'] += $wpdb->num_queries - $crw_auth['initial_queries'];
@@ -87,9 +87,9 @@ if ( in_array( $bench, array( 'on', 'off' ), true ) ) {
 				'queries;desc="' . $wpdb->num_queries . '"',
 				'peak;desc="' . memory_get_peak_usage() . '"',
 			);
-			if ( isset( $crw_phase['crw_wc_list_summaries_ready'], $crw_phase['crw_wc_list_scope_ready'], $crw_phase['admin_footer'] ) ) {
-				$metrics[] = 'scope;dur=' . round( ( $crw_phase['crw_wc_list_scope_ready'] - $crw_phase['admin_footer'] ) / 1e6, 3 );
-				$metrics[] = 'summaries;dur=' . round( ( $crw_phase['crw_wc_list_summaries_ready'] - $crw_phase['crw_wc_list_scope_ready'] ) / 1e6, 3 );
+			if ( isset( $crw_phase['custrefo_list_summaries_ready'], $crw_phase['custrefo_list_scope_ready'], $crw_phase['admin_footer'] ) ) {
+				$metrics[] = 'scope;dur=' . round( ( $crw_phase['custrefo_list_scope_ready'] - $crw_phase['admin_footer'] ) / 1e6, 3 );
+				$metrics[] = 'summaries;dur=' . round( ( $crw_phase['custrefo_list_summaries_ready'] - $crw_phase['custrefo_list_scope_ready'] ) / 1e6, 3 );
 				$metrics[] = 'auth;dur=' . round( $crw_auth['ms'], 3 );
 				$metrics[] = 'authq;desc="' . $crw_auth['queries'] . '"';
 			}

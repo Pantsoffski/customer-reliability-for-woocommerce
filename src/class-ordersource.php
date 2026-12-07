@@ -106,19 +106,19 @@ final class OrderSource {
 
 		$marker     = new \stdClass();
 		$cpt_args   = static function ( array $wp_args, array $woo_args ) use ( $marker ): array {
-			if ( ( $woo_args['crw_range'] ?? null ) === $marker ) {
-				$wp_args['crw_range'] = $marker;
+			if ( ( $woo_args['custrefo_range'] ?? null ) === $marker ) {
+				$wp_args['custrefo_range'] = $marker;
 			}
 			return $wp_args;
 		};
 		$cpt_where  = static function ( string $where, \WP_Query $query ) use ( $wpdb, $marker, $after, $last ): string {
-			if ( $query->get( 'crw_range' ) !== $marker ) {
+			if ( $query->get( 'custrefo_range' ) !== $marker ) {
 				return $where;
 			}
 			return $where . $wpdb->prepare( ' AND %i.ID > %d AND %i.ID <= %d', $wpdb->posts, $after, $wpdb->posts, $last );
 		};
 		$hpos_where = static function ( array $clauses, object $query, array $args ) use ( $wpdb, $marker, $after, $last ): array {
-			if ( ( $args['crw_range'] ?? null ) !== $marker ) {
+			if ( ( $args['custrefo_range'] ?? null ) !== $marker ) {
 				return $clauses;
 			}
 			$table             = $query->get_table_name( 'orders' );
@@ -131,14 +131,14 @@ final class OrderSource {
 			return $count ? 0 : array();
 		}
 		$args = array(
-			'type'      => 'shop_order',
-			'status'    => $statuses,
-			'limit'     => $limit,
-			'return'    => 'ids',
-			'orderby'   => 'ID',
-			'order'     => $direction,
-			'paginate'  => $count,
-			'crw_range' => $marker,
+			'type'           => 'shop_order',
+			'status'         => $statuses,
+			'limit'          => $limit,
+			'return'         => 'ids',
+			'orderby'        => 'ID',
+			'order'          => $direction,
+			'paginate'       => $count,
+			'custrefo_range' => $marker,
 		);
 		if ( '1000-01-01 00:00:00' !== $cutoff ) {
 			$args['date_created'] = '>=' . strtotime( $cutoff . ' UTC' );

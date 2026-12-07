@@ -79,7 +79,7 @@ if ( 'before' === $phase ) {
 		crw_same( null, Worker::status( true )['total'], 'changed workset suppresses percentage' );
 		$new = crw_order( array() );
 		crw_assert( $new->get_id() > $first['high_water'], 'new arrival follows the historical cursor' );
-		crw_drain( 7 );
+		crw_drain( 7, 400 );
 		$end = Worker::status( true );
 		crw_same( $end['total'], $end['checked_orders'], 'completed total equals effective inspected scope' );
 		crw_same( $end['checked_orders'], $end['indexed'] + $end['skipped'], 'outcomes counted once' );

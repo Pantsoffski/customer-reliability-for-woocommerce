@@ -153,7 +153,7 @@ crw_case( 'Descriptions are optional, sanitized plain text and limited to 1,000 
 	$rows = array_column( Records::events( $later ), null, 'code' );
 	crw_same( "Żółć 😀\nLiteral text [example]", $rows[ $code ]['description'], 'native sanitizer removes markup and keeps literal shortcode syntax' );
 	crw_same( $date, $rows[ $code ]['registered_gmt'], 'editing does not restart retention' );
-	crw_same( 'crw_event_conflict', Records::change_event( $later, $code, 'cancelled_after_confirmation', 'Unwanted replacement' )->get_error_code(), 'existing category and description protected' );
+	crw_same( 'custrefo_event_conflict', Records::change_event( $later, $code, 'cancelled_after_confirmation', 'Unwanted replacement' )->get_error_code(), 'existing category and description protected' );
 	$export = Privacy::export( $email );
 	$fields = array_merge( ...array_column( $export['data'], 'data' ) );
 	crw_assert( str_contains( implode( "\n", array_column( $fields, 'value' ) ), 'Literal text [example]' ), 'authorized export includes sanitized text' );

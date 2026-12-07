@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 /** Routes only authenticated POST operations to the existing order APIs. */
 final class AdminAjax {
 
-	public const ACTION = 'crw_wc_panel';
+	public const ACTION = 'custrefo_panel';
 
 	/**
 	 * Nonce action for a group of operations on one order.
@@ -37,8 +37,9 @@ final class AdminAjax {
 		$raw       = self::field( 'order' );
 		$id        = (int) $raw;
 		$operation = self::field( 'operation' );
+		$nonce     = AdminNonce::post( 'nonce' );
 		if ( 'progress' === $operation ) {
-			if ( ! History::operator() || ! wp_verify_nonce( self::field( 'nonce' ), self::nonce_action( 0, 'progress' ) ) ) {
+			if ( ! History::operator() || '' === $nonce || ! wp_verify_nonce( $nonce, self::nonce_action( 0, 'progress' ) ) ) {
 				self::fail( History::denied(), 403 );
 			}
 			$state   = AdminProgress::snapshot();
@@ -57,7 +58,7 @@ final class AdminAjax {
 			default => '',
 		};
 		if ( $id < 1 || (string) $id !== $raw || '' === $group || ! History::operator()
-			|| ! wp_verify_nonce( self::field( 'nonce' ), self::nonce_action( $id, $group ) )
+			|| '' === $nonce || ! wp_verify_nonce( $nonce, self::nonce_action( $id, $group ) )
 			|| ! current_user_can( 'edit_shop_order', $id ) ) {
 			self::fail( History::denied(), 403 );
 		}
@@ -69,9 +70,9 @@ final class AdminAjax {
 		}
 		if ( is_wp_error( $response ) ) {
 			$status = match ( $response->get_error_code() ) {
-				'crw_forbidden' => 403,
-				'crw_stale_cursor', 'crw_event_conflict' => 409,
-				'crw_invalid_record' => 400,
+				'custrefo_forbidden' => 403,
+				'custrefo_stale_cursor', 'custrefo_event_conflict' => 409,
+				'custrefo_invalid_record' => 400,
 				default => 503,
 			};
 			self::fail( $response, $status );
@@ -234,7 +235,7 @@ final class AdminAjax {
 	 * @return \WP_Error
 	 */
 	private static function stale(): \WP_Error {
-		return new \WP_Error( 'crw_stale_cursor', __( 'The history view changed or expired. Reload the first page.', 'customer-reliability-for-woocommerce' ) );
+		return new \WP_Error( 'custrefo_stale_cursor', __( 'The history view changed or expired. Reload the first page.', 'customer-reliability-for-woocommerce' ) );
 	}
 
 	/**

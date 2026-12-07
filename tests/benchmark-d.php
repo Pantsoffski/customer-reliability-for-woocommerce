@@ -15,6 +15,11 @@ $hot = 'hot' === ( $args[2] ?? '' );
 $f3 = 'stage-f3' === ( $args[4] ?? '' );
 $g1 = 'stage-g1' === ( $args[4] ?? '' );
 $f4 = $g1 || 'stage-f4' === ( $args[4] ?? '' );
+$admin_prefix = 'custrefo_panel' === AdminAjax::ACTION ? 'custrefo' : 'crw';
+$has_subsequent = 'custrefo' === $admin_prefix || Schema::VERSION >= 5;
+$list_slot = 'data-' . $admin_prefix . '-list-order';
+$list_variable = 'var ' . $admin_prefix . 'List';
+$order_slot = 'data-' . $admin_prefix . '-order=';
 define( 'CRW_BENCHMARK_REFUNDS', $f4 );
 define( 'CRW_BENCHMARK_CAPS', $g1 );
 crw_assert( in_array( $mode, array( 'cpt', 'hpos' ), true ) && in_array( $quantity, $stage_e ? array( 1000, 10000, 100000, 1000000 ) : array( 1000, 10000 ), true ), 'approved benchmark case' );
@@ -41,7 +46,7 @@ $_COOKIE[ LOGGED_IN_COOKIE ] = $logged;
 $cookie = LOGGED_IN_COOKIE . '=' . $logged . '; ' . AUTH_COOKIE . '=' . $auth;
 $nonce = wp_create_nonce( AdminAjax::nonce_action( $order->get_id(), 'read' ) );
 $form = array( 'action' => AdminAjax::ACTION, 'operation' => 'history', 'order' => $order->get_id(), 'nonce' => $nonce );
-if ( $f3 && Schema::VERSION >= 5 ) {
+if ( $f3 && $has_subsequent ) {
 	global $wpdb;
 	crw_assert( 'bench_' === $wpdb->prefix && 8093 === wp_parse_url( home_url(), PHP_URL_PORT ), 'only the dedicated synthetic benchmark store' );
 	$wpdb->update(
@@ -135,14 +140,14 @@ try {
 				$disabled = crw_admin_probe( $list, $cookie, 'off' );
 				$enabled = crw_admin_probe( $list, $cookie, 'on' );
 			}
-			crw_same( $rows, substr_count( $enabled['html'], 'data-crw-list-order="' ), 'exact count of native rows in CRW column' );
-			crw_assert( str_contains( $enabled['html'], 'var crwList' ), 'native row decisions produced authorized link data' );
-			crw_assert( ! str_contains( $disabled['html'], 'data-crw-list-order=' ), 'inactive request contains no CRW column' );
+			crw_same( $rows, substr_count( $enabled['html'], $list_slot . '="' ), 'exact count of native rows in CRW column' );
+			crw_assert( str_contains( $enabled['html'], $list_variable ), 'native row decisions produced authorized link data' );
+			crw_assert( ! str_contains( $disabled['html'], $list_slot . '=' ), 'inactive request contains no CRW column' );
 			if ( $stage_e && ! $hot && -3 === $i ) {
-				crw_assert( preg_match( '/var crwList = (\{[^\n]+\});/', $enabled['html'], $matches ), 'native list data' );
+				crw_assert( preg_match( '/' . preg_quote( $list_variable, '/' ) . ' = (\{[^\n]+\});/', $enabled['html'], $matches ), 'native list data' );
 				$badges = json_decode( $matches[1], true, 512, JSON_THROW_ON_ERROR );
 				crw_same( 'issue', $badges[ $data['standard']['current'] ]['tone'] ?? null, 'visible badge for the earlier recorded issue' );
-				crw_assert( ! str_contains( $enabled['html'], 'data-crw-list-order="' . $data['standard']['earlier'] . '"' ), 'historical source is off-page' );
+				crw_assert( ! str_contains( $enabled['html'], $list_slot . '="' . $data['standard']['earlier'] . '"' ), 'historical source is off-page' );
 			}
 			unset( $enabled['html'], $disabled['html'] );
 			if ( -3 === $i ) {
@@ -171,11 +176,11 @@ try {
 		$disabled = crw_admin_probe( $order->get_edit_order_url(), $cookie, 'off' );
 		$enabled = crw_admin_probe( $order->get_edit_order_url(), $cookie, 'on' );
 		$panel = crw_admin_probe( admin_url( 'admin-ajax.php' ), $cookie, 'on', $form );
-		crw_assert( ! str_contains( $disabled['html'], 'data-crw-order=' ) && str_contains( $enabled['html'], 'data-crw-order=' ), 'native edit screen comparison' );
+		crw_assert( ! str_contains( $disabled['html'], $order_slot ) && str_contains( $enabled['html'], $order_slot ), 'native edit screen comparison' );
 		$payload = json_decode( $panel['html'], true, 32, JSON_THROW_ON_ERROR );
 		crw_assert( $payload['success'] && $payload['data']['next_order'] && $payload['data']['next_note'], 'full panel includes both continuations' );
-		crw_same( 20, substr_count( $payload['data']['html'], 'class="crw-order"' ), 'first page has 20 candidates and their real notes' );
-		$notes = substr_count( $payload['data']['html'], 'class="crw-note ' );
+		crw_same( 20, substr_count( $payload['data']['html'], 'class="' . $admin_prefix . '-order"' ), 'first page has 20 candidates and their real notes' );
+		$notes = substr_count( $payload['data']['html'], 'class="' . $admin_prefix . '-note ' );
 		crw_assert( $stage_e ? $notes >= 20 && $notes < 40 : 32 === $notes, 'private notes are rendered within the page budget' );
 		unset( $enabled['html'], $disabled['html'], $panel['html'] );
 		if ( $i >= 0 ) {
@@ -190,7 +195,7 @@ try {
 		array( 'mode' => $mode, 'orders' => $quantity, 'edit' => crw_admin_compare( $off, $on ), 'edit_with_panel' => crw_admin_compare( $off, $on, $ajax ) ) +
 		$trace + $authorization + array( 'panel_wall_ms' => crw_admin_stat( $ajax, 'wall' ), 'panel_app_ms' => crw_admin_stat( $ajax, 'app' ), 'panel_queries' => crw_admin_stat( $ajax, 'queries' ), 'panel_peak_kib' => crw_admin_stat( $ajax, 'peak', 1024 ) )
 	) . "\n";
-	if ( ( $f3 || $f4 ) && Schema::VERSION >= 5 ) {
+	if ( ( $f3 || $f4 ) && $has_subsequent ) {
 		$forward = $form;
 		$forward['operation'] = 'subsequent';
 		$forward['order'] = $data['hot_first'];
@@ -204,7 +209,7 @@ try {
 				crw_assert( str_contains( $payload['data']['html'], 'Synthetic private context' ), 'native response includes retained descriptions' );
 			}
 			if ( $f4 && class_exists( CustomerReliabilityForWooCommerce\Refunds::class ) ) {
-				crw_assert( str_contains( $payload['data']['html'], 'class="crw-refund ' ), 'native response includes authorized refund facts' );
+				crw_assert( str_contains( $payload['data']['html'], 'class="' . $admin_prefix . '-refund ' ), 'native response includes authorized refund facts' );
 			}
 			if ( $i >= 0 ) {
 				$measure[] = $sample;

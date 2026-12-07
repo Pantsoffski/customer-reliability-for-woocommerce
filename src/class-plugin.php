@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Plugin {
 
-	public const VERSION = '1.0.1';
+	public const VERSION = '1.0.2';
 	public const MIN_WP  = '7.0';
 	public const MIN_WC  = '11.2.2';
 

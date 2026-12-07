@@ -26,6 +26,41 @@ function crw_bulk_query( string $sql ): int {
 $action = $args[0] ?? '';
 $quantity = (int) ( $args[1] ?? 1000 );
 crw_assert( in_array( $quantity, array( 349, 1000, 10000, 100000, 1000000 ), true ), 'known synthetic size' );
+$orders_table = $wpdb->prefix . Resources::ORDERS;
+$tokens_table = $wpdb->prefix . Resources::TOKENS;
+$current_namespace = 'custrefo_orders' === Resources::ORDERS;
+
+if ( 'reindex-existing' === $action ) {
+	crw_assert( $current_namespace && 100000 === $quantity, 'new index on the existing 100k native benchmark' );
+	crw_storage( 'hpos' );
+	$fixture = get_option( 'crw_e_benchmark_fixture' );
+	crw_same( $quantity, $fixture['count'], 'existing WooCommerce fixture' );
+	$started = microtime( true );
+	crw_assert( Worker::request_rebuild(), 'start a real generation in the current namespace' );
+	$passes = 0;
+	do {
+		wp_cache_flush_runtime();
+		Worker::tick( Worker::MAX_BATCH, true );
+		$progress = Worker::status();
+		++$passes;
+		crw_assert( $passes < 1000, 'benchmark indexing can continue' );
+		if ( 0 === $passes % 25 ) {
+			echo 'INDEX ', $progress['checked_orders'], ' / ', $quantity, "\n";
+		}
+	} while ( ! $progress['complete'] );
+	crw_same( $quantity, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE phase=0', $orders_table ) ), 'a fresh projection for each WooCommerce order' );
+	crw_assert( true === Records::add_event( $fixture['standard']['earlier'], 'failed_delivery' ) || ! empty( Records::events( $fixture['standard']['earlier'] ) ), 'standard synthetic event' );
+	$anchor = wc_get_order( $fixture['anchor'] );
+	$order_ids = wc_get_orders( array( 'type' => 'shop_order', 'customer_id' => $anchor->get_customer_id(), 'status' => 'on-hold', 'limit' => -1, 'orderby' => 'ID', 'order' => 'ASC', 'return' => 'ids' ) );
+	crw_same( 136, count( $order_ids ), 'same native long-history set' );
+	foreach ( $order_ids as $offset => $id ) {
+		if ( $offset < 10 || $offset >= 120 ) {
+			Records::add_event( $id, 'no_contact' );
+		}
+	}
+	echo wp_json_encode( array( 'orders' => $quantity, 'scope' => 'fresh namespace', 'batches' => $passes, 'seconds' => round( microtime( true ) - $started, 3 ) ) ) . "\n";
+	return;
+}
 
 if ( 'grow' === $action ) {
 	$fixture = get_option( 'crw_e_benchmark_fixture' );
@@ -37,7 +72,7 @@ if ( 'grow' === $action ) {
 			$billing = array( 'email' => "standard-$i@example.invalid", 'first_name' => 'Ewa', 'last_name' => "Standard $i", 'address_1' => "Wzorowa $i", 'city' => 'Radom', 'country' => 'PL', 'postcode' => '26-600' );
 			$past = crw_order( array( 'billing' => $billing, 'date' => $base - 200 * DAY_IN_SECONDS + $i, 'status' => 'completed' ) );
 			if ( 24 === $i ) {
-				Records::add_event( $past->get_id(), \CustomerReliabilityForWooCommerce\Schema::VERSION >= 4 ? 'failed_delivery' : 'uncollected' );
+				Records::add_event( $past->get_id(), $current_namespace || \CustomerReliabilityForWooCommerce\Schema::VERSION >= 4 ? 'failed_delivery' : 'uncollected' );
 			}
 			$recent = crw_order( array( 'billing' => $billing, 'date' => $base + $i ) );
 			$standard = array( 'current' => $recent->get_id(), 'earlier' => $past->get_id() );
@@ -78,6 +113,7 @@ if ( 'grow' === $action ) {
 	$key = str_pad( Worker::key(), 64, "\0" );
 	$inner = bin2hex( $key ^ str_repeat( "\x36", 64 ) );
 	$outer = bin2hex( $key ^ str_repeat( "\x5c", 64 ) );
+	$domain = $current_namespace ? 'custrefo:v1:' : 'crw:v1:';
 	$max_id = (int) $wpdb->get_var( "SELECT MAX(id) FROM bench_wc_orders WHERE type='shop_order'" );
 	$done = max( 0, $max_id - CRW_BULK_START );
 	$bulk = $quantity - $fixture['native_count'];
@@ -111,15 +147,15 @@ if ( 'grow' === $action ) {
 			crw_bulk_query( "INSERT INTO bench_woocommerce_order_itemmeta (order_item_id,meta_key,meta_value)
 				SELECT id,ELT(f.seq,'_qty','_product_id','_line_subtotal','_line_total'),ELT(f.seq,'1','0','49','49')
 				FROM crw_e_slice s CROSS JOIN seq_1_to_4 f ORDER BY id,f.seq" );
-			crw_bulk_query( "INSERT INTO bench_crw_wc_orders (order_id,revision,phase,generation,created_gmt)
-				SELECT id,UNHEX(MD5(CONCAT('synthetic-',id))),0,$generation,created FROM crw_e_slice" );
+			crw_bulk_query( $wpdb->prepare( "INSERT INTO %i (order_id,revision,phase,generation,created_gmt)
+				SELECT id,UNHEX(MD5(CONCAT('synthetic-',id))),0,$generation,created FROM crw_e_slice", $orders_table ) );
 			$address = "CONCAT('[\"PL\",\"26600\",\"\",\"radom\",\"bulkowa ',family,'\",\"\"]')";
 			$person = "CONCAT('[',JSON_QUOTE('[\"ewa\",\"syntetyczna\"]'),',',JSON_QUOTE($address),']')";
 			$value = "CASE k.seq WHEN 2 THEN email WHEN 4 THEN $address ELSE $person END";
-			crw_bulk_query( "INSERT INTO bench_crw_wc_tokens (order_id,kind,digest,created_gmt)
+			crw_bulk_query( $wpdb->prepare( "INSERT INTO %i (order_id,kind,digest,created_gmt)
 				SELECT id,k.seq,UNHEX(SHA2(CONCAT(UNHEX('$outer'),UNHEX(SHA2(CONCAT(UNHEX('$inner'),
-					'crw:v1:',k.seq,':',$value),256))),256)),created
-				FROM crw_e_slice s CROSS JOIN seq_2_to_5 k WHERE k.seq<>3 ORDER BY id,k.seq" );
+					%s,k.seq,':',$value),256))),256)),created
+				FROM crw_e_slice s CROSS JOIN seq_2_to_5 k WHERE k.seq<>3 ORDER BY id,k.seq", $tokens_table, $domain ) );
 			crw_bulk_query( 'COMMIT' );
 		} catch ( Throwable $error ) {
 			crw_bulk_query( 'ROLLBACK' );
@@ -156,7 +192,7 @@ for ( $i = 1; $i <= 12; ++$i ) {
 	foreach ( Normalizer::tokens( Normalizer::profile( $order ), Worker::key() ) as $kind => $tokens ) {
 		$expected[] = $kind . ':' . $tokens[0];
 	}
-	$actual = $wpdb->get_col( $wpdb->prepare( "SELECT CONCAT(kind,':',LOWER(HEX(digest))) FROM bench_crw_wc_tokens WHERE order_id=%d ORDER BY kind", $id ) );
+	$actual = $wpdb->get_col( $wpdb->prepare( "SELECT CONCAT(kind,':',LOWER(HEX(digest))) FROM %i WHERE order_id=%d ORDER BY kind", $tokens_table, $id ) );
 	crw_same( $expected, $actual, 'identical tokens from WooCommerce CRUD' );
 }
 
@@ -182,7 +218,7 @@ crw_assert( $summary[ $fixture['standard']['current'] ]['has_strong_with_event']
 echo wp_json_encode( array(
 	'orders' => $quantity, 'mode' => $action, 'worker_rows' => min( 600, $last ), 'worker_batches' => $passes,
 	'worker_seconds' => round( $elapsed, 3 ), 'rows_per_second' => round( min( 600, $last ) / $elapsed ),
-	'tables' => $wpdb->get_results( "SELECT TABLE_NAME,DATA_LENGTH,INDEX_LENGTH FROM information_schema.TABLES
+	'tables' => $wpdb->get_results( $wpdb->prepare( "SELECT TABLE_NAME,DATA_LENGTH,INDEX_LENGTH FROM information_schema.TABLES
 		WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('bench_posts','bench_postmeta','bench_wc_orders','bench_wc_order_addresses',
-		'bench_wc_order_operational_data','bench_crw_wc_orders','bench_crw_wc_tokens','bench_crw_wc_records','bench_woocommerce_order_items','bench_woocommerce_order_itemmeta')", ARRAY_A ),
+		'bench_wc_order_operational_data',%s,%s,%s,'bench_woocommerce_order_items','bench_woocommerce_order_itemmeta')", $orders_table, $tokens_table, $wpdb->prefix . Resources::RECORDS ), ARRAY_A ),
 ) ) . "\n";

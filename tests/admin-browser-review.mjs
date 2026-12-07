@@ -22,13 +22,13 @@ try {
 	await page.locator( '#user_login' ).fill( 'synthetic_admin' );
 	await page.locator( '#user_pass' ).fill( 'synthetic-local' );
 	await Promise.all( [ page.waitForURL( /\/wp-admin\// ), page.locator( '#wp-submit' ).click() ] );
-	for ( const route of [ 'index.php', 'edit.php?post_type=page', 'plugins.php', ...( missing ? [] : [ 'admin.php?page=wc-settings', 'admin.php?page=wc-settings&tab=crw_history' ] ) ] ) {
+	for ( const route of [ 'index.php', 'edit.php?post_type=page', 'plugins.php', ...( missing ? [] : [ 'admin.php?page=wc-settings', 'admin.php?page=wc-settings&tab=custrefo_history' ] ) ] ) {
 		await page.goto( new URL( '/wp-admin/' + route, base ).href );
-		const relevant = route.endsWith( 'tab=crw_history' );
+		const relevant = route.endsWith( 'tab=custrefo_history' );
 		const notices = page.locator( '.notice' ).filter( { hasText: 'Customer Reliability for WooCommerce needs WordPress' } );
 		assert.equal( await notices.count(), missing && route === 'plugins.php' ? 1 : 0, 'requirements notice on ' + route );
-		assert.equal( await page.locator( '#crw-wc-admin-css' ).count(), relevant ? 1 : 0, 'styles on ' + route );
-		assert.equal( await page.locator( '#crw-wc-admin-js' ).count(), relevant ? 1 : 0, 'script on ' + route );
+		assert.equal( await page.locator( '#custrefo-admin-css' ).count(), relevant ? 1 : 0, 'styles on ' + route );
+		assert.equal( await page.locator( '#custrefo-admin-js' ).count(), relevant ? 1 : 0, 'script on ' + route );
 	}
 	console.log( 'PASS reviewed admin screens', JSON.stringify( { PASS: 1, FAIL: 0, SKIP: 0 } ) );
 } finally {

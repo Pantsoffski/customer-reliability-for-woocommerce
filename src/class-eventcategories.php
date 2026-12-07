@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 /** Provides stable identifiers and safe presentation for order event categories. */
 final class EventCategories {
 
-	public const HOOK   = 'crw_register_event_categories_v1';
+	public const HOOK   = 'custrefo_register_event_categories_v1';
 	private const TONES = array( 'red', 'amber', 'blue', 'neutral' );
 	private const ICONS = array( 'warning', 'phone', 'dismiss', 'flag', 'info' );
 

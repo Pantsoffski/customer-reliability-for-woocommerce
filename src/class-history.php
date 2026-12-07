@@ -68,7 +68,7 @@ final class History {
 
 			if ( null !== $before ) {
 				if ( ! self::valid_cursor( $before, $seed['before'], $generation, $subsequent ) ) {
-					return new \WP_Error( 'crw_stale_cursor', __( 'Reload the first page of customer history.', 'customer-reliability-for-woocommerce' ) );
+					return new \WP_Error( 'custrefo_stale_cursor', __( 'Reload the first page of customer history.', 'customer-reliability-for-woocommerce' ) );
 				}
 				$frequent       = self::frequent( Index::candidates( array( $seed ), $cutoff, $generation, $subsequent ) );
 				$seed['before'] = $before;
@@ -144,7 +144,7 @@ final class History {
 			return self::denied();
 		}
 		if ( count( $sources ) > self::LIST_SIZE || count( $authorized_scope ?? array() ) > 500 ) {
-			return new \WP_Error( 'crw_batch_limit', __( 'The customer history batch exceeds its allowed size.', 'customer-reliability-for-woocommerce' ) );
+			return new \WP_Error( 'custrefo_batch_limit', __( 'The customer history batch exceeds its allowed size.', 'customer-reliability-for-woocommerce' ) );
 		}
 		if ( ! $sources ) {
 			return array();
@@ -482,7 +482,7 @@ final class History {
 	 * @return \WP_Error
 	 */
 	public static function denied(): \WP_Error {
-		return new \WP_Error( 'crw_forbidden', __( 'You cannot view this customer history.', 'customer-reliability-for-woocommerce' ) );
+		return new \WP_Error( 'custrefo_forbidden', __( 'You cannot view this customer history.', 'customer-reliability-for-woocommerce' ) );
 	}
 
 	/**
@@ -491,6 +491,6 @@ final class History {
 	 * @return \WP_Error
 	 */
 	public static function unavailable(): \WP_Error {
-		return new \WP_Error( 'crw_index_unavailable', __( 'Customer history is temporarily unavailable.', 'customer-reliability-for-woocommerce' ) );
+		return new \WP_Error( 'custrefo_index_unavailable', __( 'Customer history is temporarily unavailable.', 'customer-reliability-for-woocommerce' ) );
 	}
 }

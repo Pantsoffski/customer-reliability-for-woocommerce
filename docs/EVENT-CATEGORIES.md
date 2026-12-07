@@ -2,12 +2,14 @@
 
 ## Kontrakt PHP v1
 
-Zaufany kod WordPressa może podpiąć się pod akcję `crw_register_event_categories_v1`. CRW wywołuje ją przy pierwszym użyciu rejestru dla bieżącej witryny. Rejestracja przyjmuje dane prezentacji. Operacje na zdarzeniach nadal wymagają uprawnień operatora i dostępu do danego zamówienia.
+Zaufany kod WordPressa może podpiąć się pod akcję `custrefo_register_event_categories_v1`. CRW wywołuje ją przy pierwszym użyciu rejestru dla bieżącej witryny. Rejestracja przyjmuje dane prezentacji. Operacje na zdarzeniach nadal wymagają uprawnień operatora i dostępu do danego zamówienia.
+
+Przed świeżą instalacją 1.0.2 zmień nasłuch akcji `crw_register_event_categories_v1` na nową nazwę. Rozszerzenie może zachować właściciela, kod i identyfikator znaczenia. Dezinstalacja wcześniejszego wydania usuwa przypisania CRW razem ze zdarzeniami. Nowy rejestr zapisuje przypisania od zera. [Przejście na 1.0.2](UPGRADING.md)
 
 ```php
 use CustomerReliabilityForWooCommerce\EventCategories;
 
-add_action( 'crw_register_event_categories_v1', static function (): void {
+add_action( 'custrefo_register_event_categories_v1', static function (): void {
     EventCategories::register(
         'example-tools',
         'example-tools:handover',

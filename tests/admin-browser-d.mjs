@@ -21,7 +21,7 @@ const screenshotDir = path.resolve( 'docs', 'screenshots', 'f3' );
 const takeShots = process.env.CRW_SCREENSHOTS === '1';
 const locales = process.env.CRW_LOCALES === '1';
 const ajax = base + '/wp-admin/admin-ajax.php';
-const settings = base + '/wp-admin/admin.php?page=wc-settings&tab=crw_history';
+const settings = base + '/wp-admin/admin.php?page=wc-settings&tab=custrefo_history';
 const list = base + ( fixture.mode === 'hpos' ? '/wp-admin/admin.php?page=wc-orders' : '/wp-admin/edit.php?post_type=shop_order' );
 const editUrl = ( id ) => base + ( fixture.mode === 'hpos' ? '/wp-admin/admin.php?page=wc-orders&action=edit&id=' + id : '/wp-admin/post.php?post=' + id + '&action=edit' );
 
@@ -75,22 +75,22 @@ async function context( login ) {
 
 async function ready( page, id ) {
 	await page.goto( editUrl( id ) );
-	const panel = page.locator( '.crw-panel' );
-	await panel.locator( '.crw-context' ).waitFor( { state: 'visible' } );
+	const panel = page.locator( '.custrefo-panel' );
+	await panel.locator( '.custrefo-context' ).waitFor( { state: 'visible' } );
 	await finished( page );
 	return panel;
 }
 
 async function finished( page ) {
-	await page.locator( '.crw-panel.crw-busy' ).waitFor( { state: 'hidden' } );
+	await page.locator( '.custrefo-panel.custrefo-busy' ).waitFor( { state: 'hidden' } );
 }
 
 async function nonce( page, group ) {
-	return page.locator( '.crw-panel' ).getAttribute( 'data-crw-' + group );
+	return page.locator( '.custrefo-panel' ).getAttribute( 'data-custrefo-' + group );
 }
 
 async function post( page, id, operation, fields = {}, group = 'read' ) {
-	return page.request.post( ajax, { form: { action: 'crw_wc_panel', order: id, operation, nonce: await nonce( page, group ), ...fields } } );
+	return page.request.post( ajax, { form: { action: 'custrefo_panel', order: id, operation, nonce: await nonce( page, group ), ...fields } } );
 }
 
 async function setLocale( page, locale ) {
@@ -114,7 +114,7 @@ async function shots( page ) {
 	await page.emulateMedia( { reducedMotion: 'reduce' } );
 	const options = ( name ) => ( { path: path.join( screenshotDir, name + '.png' ), animations: 'disabled' } );
 	await page.goto( list );
-	await page.locator( '[data-crw-list-order] a' ).first().waitFor();
+	await page.locator( '[data-custrefo-list-order] a' ).first().waitFor();
 	await page.waitForLoadState( 'networkidle' );
 	await page.locator( '#wpbody-content' ).screenshot( options( '01-lista-zamowien' ) );
 	for ( const [ id, name ] of [
@@ -123,37 +123,37 @@ async function shots( page ) {
 		[ fixture.return, '04-odnotowany-problem' ],
 	] ) {
 		await ready( page, id );
-		await page.locator( '#crw_wc_history' ).screenshot( options( name ) );
+		await page.locator( '#custrefo_history' ).screenshot( options( name ) );
 	}
-	const historical = page.locator( '.crw-order' ).filter( { has: page.getByRole( 'link', { name: 'Zamówienie #' + fixture.legacy, exact: true } ) } );
+	const historical = page.locator( '.custrefo-order' ).filter( { has: page.getByRole( 'link', { name: 'Zamówienie #' + fixture.legacy, exact: true } ) } );
 	await historical.screenshot( options( '09-notatki-prywatne-i-systemowe' ) );
-	const issue = page.locator( '.crw-order' ).filter( { has: page.getByRole( 'link', { name: 'Zamówienie #' + fixture.recorded, exact: true } ) } );
+	const issue = page.locator( '.custrefo-order' ).filter( { has: page.getByRole( 'link', { name: 'Zamówienie #' + fixture.recorded, exact: true } ) } );
 	await issue.screenshot( options( '05-opis-zdarzenia' ) );
 	await page.getByText( 'Odnotuj problem', { exact: true } ).click();
-	await page.locator( '.crw-add-event select' ).selectOption( 'cancelled_after_confirmation' );
-	await page.locator( '.crw-current' ).screenshot( options( '06-formularz-zdarzenia' ) );
+	await page.locator( '.custrefo-add-event select' ).selectOption( 'cancelled_after_confirmation' );
+	await page.locator( '.custrefo-current' ).screenshot( options( '06-formularz-zdarzenia' ) );
 	await ready( page, fixture.recorded );
 	await page.getByText( 'Edytuj zdarzenie', { exact: true } ).click();
-	await page.locator( '.crw-current' ).screenshot( options( '07-edycja-opisu' ) );
+	await page.locator( '.custrefo-current' ).screenshot( options( '07-edycja-opisu' ) );
 	await ready( page, fixture.legacy );
 	await page.getByText( 'Późniejsze zamówienia', { exact: true } ).click();
-	await page.locator( '[data-crw-subsequent] .crw-order' ).first().waitFor();
-	await page.locator( '.crw-subsequent' ).screenshot( options( '08-pozniejsze-zamowienia' ) );
+	await page.locator( '[data-custrefo-subsequent] .custrefo-order' ).first().waitFor();
+	await page.locator( '.custrefo-subsequent' ).screenshot( options( '08-pozniejsze-zamowienia' ) );
 	await page.goto( list + ( fixture.mode === 'hpos' ? '&status=wc-processing' : '&post_status=wc-processing' ) + '&s=' + encodeURIComponent( fixture.remote_email ) );
-	await page.locator( '[data-crw-list-order="' + fixture.remote + '"] a.crw-badge-issue' ).waitFor();
+	await page.locator( '[data-custrefo-list-order="' + fixture.remote + '"] a.custrefo-badge-issue' ).waitFor();
 	await page.waitForLoadState( 'networkidle' );
 	await page.locator( '#wpbody-content' ).screenshot( options( '14-problem-poza-strona-listy' ) );
 	await page.setViewportSize( { width: 390, height: 2400 } );
 	await ready( page, fixture.return );
-	await page.locator( '#crw_wc_history' ).screenshot( options( '12-panel-mobilny' ) );
+	await page.locator( '#custrefo_history' ).screenshot( options( '12-panel-mobilny' ) );
 	await page.setViewportSize( { width: 1440, height: 2280 } );
 	await setLocale( page, 'ar' );
 	await ready( page, fixture.return );
-	await page.locator( '#crw_wc_history' ).screenshot( options( '13-panel-rtl' ) );
+	await page.locator( '#custrefo_history' ).screenshot( options( '13-panel-rtl' ) );
 	await setLocale( page, 'pl_PL' );
 	await page.goto( settings );
-	await page.locator( '.crw-settings-retention summary' ).click();
-	await page.locator( '.crw-settings' ).screenshot( options( '11-ustawienia-gotowe' ) );
+	await page.locator( '.custrefo-settings-retention summary' ).click();
+	await page.locator( '.custrefo-settings' ).screenshot( options( '11-ustawienia-gotowe' ) );
 	await page.getByRole( 'checkbox', { name: 'Potwierdzam przebudowę indeksu' } ).check();
 	await page.getByRole( 'button', { name: 'Przebuduj indeks' } ).click();
 	await page.getByText( 'Przebudowa indeksu oczekuje w kolejce.' ).waitFor();
@@ -168,7 +168,7 @@ async function shots( page ) {
 		\\CustomerReliabilityForWooCommerce\\Worker::tick( 3 );
 	` ), { timeout: 24000 } );
 	try {
-		const progress = page.locator( '[data-crw-progress]' );
+		const progress = page.locator( '[data-custrefo-progress]' );
 		for ( let attempt = 0; attempt < 8; ++attempt ) {
 			await page.reload( { waitUntil: 'domcontentloaded' } );
 			if ( ( await progress.locator( 'strong' ).innerText() ) === 'Indeksowanie zamówień' ) {
@@ -177,7 +177,7 @@ async function shots( page ) {
 		}
 		assert.equal( await progress.locator( 'strong' ).innerText(), 'Indeksowanie zamówień' );
 		assert.equal( await progress.locator( 'progress' ).getAttribute( 'value' ), '3' );
-		await page.locator( '.crw-settings-index' ).screenshot( options( '10-stan-indeksowania' ) );
+		await page.locator( '.custrefo-settings-index' ).screenshot( options( '10-stan-indeksowania' ) );
 	} finally {
 		await active;
 	}
@@ -186,12 +186,15 @@ async function shots( page ) {
 async function exercise( page ) {
 	await check( 'Native order list, authorized scope, status labels and Screen Options', async () => {
 		await page.goto( list );
-		await page.locator( '[data-crw-list-order="' + fixture.return + '"] a' ).waitFor();
-		assert.match( await page.locator( '[data-crw-list-order="' + fixture.return + '"]' ).innerText(), /Issue in history/ );
-		assert.match( await page.locator( '[data-crw-list-order="' + fixture.plain + '"]' ).innerText(), /Returning/ );
-		assert.match( await page.locator( '[data-crw-list-order="' + fixture.empty + '"]' ).innerText(), /No history/ );
+		await page.locator( '[data-custrefo-list-order="' + fixture.return + '"] a' ).waitFor();
+		assert.deepEqual( await page.evaluate( () => [
+			typeof window.custrefoAdmin, typeof window.custrefoList, typeof window.crwAdmin, typeof window.crwList,
+		] ), [ 'object', 'object', 'undefined', 'undefined' ] );
+		assert.match( await page.locator( '[data-custrefo-list-order="' + fixture.return + '"]' ).innerText(), /Issue in history/ );
+		assert.match( await page.locator( '[data-custrefo-list-order="' + fixture.plain + '"]' ).innerText(), /Returning/ );
+		assert.match( await page.locator( '[data-custrefo-list-order="' + fixture.empty + '"]' ).innerText(), /No history/ );
 		await page.locator( '#show-settings-link' ).press( 'Enter' );
-		const choice = page.locator( '#crw_wc_history-hide' );
+		const choice = page.locator( '#custrefo_history-hide' );
 		assert.ok( await choice.isChecked() );
 		await choice.uncheck();
 		await choice.check();
@@ -204,43 +207,43 @@ async function exercise( page ) {
 	} );
 	await check( 'Three confidence classes, #7966, provenance, keyboard and safe notes', async () => {
 		const panel = await ready( page, fixture.return );
-		for ( const group of [ '.crw-strong', '.crw-probable', '.crw-possible' ] ) {
+		for ( const group of [ '.custrefo-strong', '.custrefo-probable', '.custrefo-possible' ] ) {
 			await panel.locator( group ).waitFor();
 		}
-		const old = panel.locator( '.crw-order' ).filter( { has: page.getByRole( 'link', { name: 'Order #' + fixture.legacy, exact: true } ) } );
-		assert.equal( await old.locator( '.crw-note:visible' ).count(), 5 );
-		assert.equal( await old.locator( '.crw-possible-notes .crw-note' ).count(), 4 );
+		const old = panel.locator( '.custrefo-order' ).filter( { has: page.getByRole( 'link', { name: 'Order #' + fixture.legacy, exact: true } ) } );
+		assert.equal( await old.locator( '.custrefo-note:visible' ).count(), 5 );
+		assert.equal( await old.locator( '.custrefo-possible-notes .custrefo-note' ).count(), 4 );
 		const collapse = panel.getByRole( 'checkbox', { name: 'Collapse possible system messages' } );
 		await collapse.focus();
 		await page.keyboard.press( 'Space' );
-		assert.equal( await old.locator( '.crw-note:visible' ).count(), 1 );
+		assert.equal( await old.locator( '.custrefo-note:visible' ).count(), 1 );
 		await panel.getByText( 'Private note', { exact: true } ).waitFor();
-		await old.locator( '.crw-possible-notes summary' ).press( 'Enter' );
-		assert.equal( await old.locator( '.crw-note:visible' ).count(), 5 );
+		await old.locator( '.custrefo-possible-notes summary' ).press( 'Enter' );
+		assert.equal( await old.locator( '.custrefo-note:visible' ).count(), 5 );
 		await collapse.uncheck();
 		await panel.getByText( 'Private note', { exact: true } ).waitFor();
-		const routine = panel.locator( '.crw-routine summary' ).first();
+		const routine = panel.locator( '.custrefo-routine summary' ).first();
 		assert.equal( await routine.locator( '..' ).getAttribute( 'open' ), null );
 		await routine.focus();
 		await page.keyboard.press( 'Enter' );
 		assert.notEqual( await routine.locator( '..' ).getAttribute( 'open' ), null );
 		assert.ok( ! ( await panel.innerText() ).includes( 'Public note must stay' ) );
-		assert.equal( await panel.locator( '.crw-note img, .crw-note script, .crw-note a' ).count(), 0 );
+		assert.equal( await panel.locator( '.custrefo-note img, .custrefo-note script, .custrefo-note a' ).count(), 0 );
 		assert.equal( await page.evaluate( () => window.crwExecuted ), undefined );
 	} );
 	await check( 'Off-page recorded issue survives native filters and sorting', async () => {
 		const statusFilter = fixture.mode === 'hpos' ? '&status=wc-processing' : '&post_status=wc-processing';
 		for ( const query of [ '', statusFilter + '&s=' + encodeURIComponent( fixture.remote_email ) + '&orderby=date&order=asc' ] ) {
 			await page.goto( list + query );
-			const badge = page.locator( '[data-crw-list-order="' + fixture.remote + '"] a.crw-badge-issue' );
+			const badge = page.locator( '[data-custrefo-list-order="' + fixture.remote + '"] a.custrefo-badge-issue' );
 			await badge.waitFor();
 			assert.equal( await badge.innerText(), 'Issue in history' );
-			assert.equal( await page.locator( '[data-crw-list-order="' + fixture.remote_earlier + '"]' ).count(), 0 );
+			assert.equal( await page.locator( '[data-custrefo-list-order="' + fixture.remote_earlier + '"]' ).count(), 0 );
 		}
 		const view = await ready( page, fixture.remote );
-		await view.locator( '.crw-metrics div' ).filter( { hasText: 'With a recorded issue' } ).getByText( '1', { exact: true } ).waitFor();
+		await view.locator( '.custrefo-metrics div' ).filter( { hasText: 'With a recorded issue' } ).getByText( '1', { exact: true } ).waitFor();
 		await view.getByRole( 'link', { name: 'Order #' + fixture.remote_earlier, exact: true } ).waitFor();
-		assert.equal( await view.evaluate( ( el ) => Boolean( el.querySelector( '.crw-history' ).compareDocumentPosition( el.querySelector( '.crw-current' ) ) & Node.DOCUMENT_POSITION_FOLLOWING ) ), true );
+		assert.equal( await view.evaluate( ( el ) => Boolean( el.querySelector( '.custrefo-history' ).compareDocumentPosition( el.querySelector( '.custrefo-current' ) ) & Node.DOCUMENT_POSITION_FOLLOWING ) ), true );
 	} );
 	await check( 'Subsequent orders load on demand and remain independent of earlier metrics', async () => {
 		const requests = [];
@@ -253,13 +256,13 @@ async function exercise( page ) {
 		try {
 			const view = await ready( page, fixture.legacy );
 			assert.equal( requests.length, 0 );
-			assert.equal( await view.locator( '[data-crw-history] .crw-metrics' ).count(), 0 );
+			assert.equal( await view.locator( '[data-custrefo-history] .custrefo-metrics' ).count(), 0 );
 			await view.getByText( 'Subsequent orders', { exact: true } ).press( 'Enter' );
-			const later = view.locator( '[data-crw-subsequent]' );
+			const later = view.locator( '[data-custrefo-subsequent]' );
 			await later.getByRole( 'link', { name: 'Order #' + fixture.recorded, exact: true } ).waitFor();
 			assert.equal( requests.length, 1 );
-			assert.equal( await later.locator( '.crw-metrics' ).count(), 0 );
-			assert.match( await later.locator( '.crw-event-description' ).first().innerText(), /Przesyłka wróciła/ );
+			assert.equal( await later.locator( '.custrefo-metrics' ).count(), 0 );
+			assert.match( await later.locator( '.custrefo-event-description' ).first().innerText(), /Przesyłka wróciła/ );
 		} finally {
 			page.off( 'request', monitor );
 		}
@@ -267,40 +270,40 @@ async function exercise( page ) {
 	let continuation;
 	await check( 'Independent note and order pagination, including an empty first note page', async () => {
 		const panel = await ready( page, fixture.paging );
-		assert.equal( await panel.locator( '.crw-note' ).count(), 0 );
-		assert.equal( await panel.locator( '.crw-order' ).count(), 20 );
+		assert.equal( await panel.locator( '.custrefo-note' ).count(), 0 );
+		assert.equal( await panel.locator( '.custrefo-order' ).count(), 20 );
 		continuation = ( await ( await post( page, fixture.paging, 'history' ) ).json() ).data.next_note;
 		assert.match( continuation, /^v1\.[\w-]+$/ );
-		await panel.locator( '[data-crw-page="note-next"]' ).click();
+		await panel.locator( '[data-custrefo-page="note-next"]' ).click();
 		await panel.getByText( 'Private note reached after the first empty notes page.' ).waitFor();
 		await finished( page );
-		await panel.locator( '[data-crw-page="note-previous"]' ).click();
+		await panel.locator( '[data-custrefo-page="note-previous"]' ).click();
 		await finished( page );
-		assert.equal( await panel.locator( '.crw-note' ).count(), 0 );
-		await panel.locator( '[data-crw-page="order-next"]' ).click();
+		assert.equal( await panel.locator( '.custrefo-note' ).count(), 0 );
+		await panel.locator( '[data-custrefo-page="order-next"]' ).click();
 		await finished( page );
-		assert.equal( await panel.locator( '.crw-order' ).count(), 5 );
-		await panel.locator( '[data-crw-page="order-previous"]' ).click();
+		assert.equal( await panel.locator( '.custrefo-order' ).count(), 5 );
+		await panel.locator( '[data-custrefo-page="order-previous"]' ).click();
 		await finished( page );
-		assert.equal( await panel.locator( '.crw-order' ).count(), 20 );
+		assert.equal( await panel.locator( '.custrefo-order' ).count(), 20 );
 	} );
 	await check( 'Event add, edit and delete preserve unsaved native order fields', async () => {
 		const panel = await ready( page, fixture.return );
 		const date = page.locator( 'input[name="order_date"]' ).first();
 		await date.fill( '2026-01-10' );
-		assert.equal( await panel.locator( '.crw-add-event' ).getAttribute( 'open' ), null );
+		assert.equal( await panel.locator( '.custrefo-add-event' ).getAttribute( 'open' ), null );
 		await panel.getByText( 'Record an issue', { exact: true } ).click();
-		const add = panel.locator( '.crw-add-event' );
-		await add.locator( '[data-crw-event-type]' ).selectOption( 'no_contact' );
-		assert.match( await add.locator( '[data-crw-event-help]' ).innerText(), /did not respond/ );
-		const description = add.locator( '[data-crw-description]' );
+		const add = panel.locator( '.custrefo-add-event' );
+		await add.locator( '[data-custrefo-event-type]' ).selectOption( 'no_contact' );
+		assert.match( await add.locator( '[data-custrefo-event-help]' ).innerText(), /did not respond/ );
+		const description = add.locator( '[data-custrefo-description]' );
 		await description.fill( '<b>Text</b> 😀\nSecond line' );
-		assert.equal( await add.locator( '[data-crw-character-count]' ).innerText(), '25 / 1000' );
+		assert.equal( await add.locator( '[data-custrefo-character-count]' ).innerText(), '25 / 1000' );
 		await panel.getByRole( 'button', { name: 'Add event' } ).click();
-		await panel.locator( '[data-crw-code="no_contact"]' ).waitFor();
+		await panel.locator( '[data-custrefo-code="no_contact"]' ).waitFor();
 		await panel.getByText( 'Edit event', { exact: true } ).click();
-		assert.equal( await panel.locator( '.crw-current .crw-event-description b' ).count(), 0 );
-		const displayed = await panel.locator( '.crw-current .crw-event-description' ).evaluate( ( element ) => {
+		assert.equal( await panel.locator( '.custrefo-current .custrefo-event-description b' ).count(), 0 );
+		const displayed = await panel.locator( '.custrefo-current .custrefo-event-description' ).evaluate( ( element ) => {
 			const text = element.cloneNode( true );
 			for ( const emoji of text.querySelectorAll( 'img.emoji[alt]' ) ) {
 				emoji.replaceWith( document.createTextNode( emoji.alt ) );
@@ -308,18 +311,18 @@ async function exercise( page ) {
 			return text.textContent;
 		} );
 		assert.equal( displayed, 'Text 😀\nSecond line' );
-		await panel.locator( '[data-crw-code="no_contact"] select' ).selectOption( 'other_issue' );
+		await panel.locator( '[data-custrefo-code="no_contact"] select' ).selectOption( 'other_issue' );
 		await panel.getByRole( 'button', { name: 'Save change' } ).click();
-		await panel.locator( '[data-crw-code="other_issue"]' ).waitFor();
+		await panel.locator( '[data-custrefo-code="other_issue"]' ).waitFor();
 		await panel.getByText( 'Edit event', { exact: true } ).click();
 		await panel.getByRole( 'button', { name: 'Remove event' } ).click();
-		await panel.locator( '[data-crw-code="other_issue"]' ).waitFor( { state: 'detached' } );
+		await panel.locator( '[data-custrefo-code="other_issue"]' ).waitFor( { state: 'detached' } );
 		assert.equal( await date.inputValue(), '2026-01-10' );
 		assert.equal( page.url(), editUrl( fixture.return ) );
 	} );
 	await check( 'Exclude one pair and restore it from an independent list', async () => {
 		const view = await ready( page, fixture.return );
-		const card = view.locator( '.crw-order' ).filter( { has: page.getByRole( 'link', { name: 'Order #' + fixture.recorded, exact: true } ) } );
+		const card = view.locator( '.custrefo-order' ).filter( { has: page.getByRole( 'link', { name: 'Order #' + fixture.recorded, exact: true } ) } );
 		await card.getByRole( 'button', { name: 'Exclude match' } ).click();
 		await card.waitFor( { state: 'detached' } );
 		await finished( page );
@@ -341,7 +344,7 @@ async function exercise( page ) {
 		assert.equal( ( await post( page, fixture.return, 'history' ) ).status(), 403 );
 		assert.equal( ( await post( page, fixture.paging, 'add_event', { code: 'other_issue' } ) ).status(), 403 );
 		assert.equal( ( await post( page, fixture.paging, 'history', { nonce: 'invalid' } ) ).status(), 403 );
-		assert.equal( ( await page.request.get( ajax + '?action=crw_wc_panel' ) ).status(), 405 );
+		assert.equal( ( await page.request.get( ajax + '?action=custrefo_panel' ) ).status(), 405 );
 		const response = await post( page, fixture.paging, 'history' );
 		assert.match( response.headers()['cache-control'], /private/ );
 		assert.match( response.headers()['cache-control'], /no-store/ );
@@ -350,7 +353,7 @@ async function exercise( page ) {
 	} );
 	await check( 'Unauthorized visitor, Shop Manager and restricted order capabilities', async () => {
 		const [ guest ] = await context();
-		assert.ok( ( await guest.request.post( ajax, { form: { action: 'crw_wc_panel', operation: 'history', order: fixture.return } } ) ).status() >= 400 );
+		assert.ok( ( await guest.request.post( ajax, { form: { action: 'custrefo_panel', operation: 'history', order: fixture.return } } ) ).status() >= 400 );
 		await guest.close();
 		const [ manager, wp ] = await context( 'synthetic_shop' );
 		const panel = await ready( wp, fixture.paging );
@@ -365,29 +368,29 @@ async function exercise( page ) {
 			assert.equal( await limitedPanel.getByRole( 'link', { name: 'Order #' + id, exact: true } ).count(), 0 );
 		}
 		await restricted.goto( list );
-		const summary = restricted.locator( '[data-crw-list-order="' + fixture.return + '"] a' );
+		const summary = restricted.locator( '[data-custrefo-list-order="' + fixture.return + '"] a' );
 		await summary.waitFor();
 		assert.ok( ! ( await summary.innerText() ).includes( 'Issue in history' ) );
-		const neutral = restricted.locator( '[data-crw-list-order="' + fixture.remote + '"] a' );
+		const neutral = restricted.locator( '[data-custrefo-list-order="' + fixture.remote + '"] a' );
 		await neutral.waitFor();
 		assert.equal( await neutral.innerText(), 'Check details' );
-		assert.equal( await neutral.getAttribute( 'class' ), 'crw-history-badge crw-badge-neutral' );
-		assert.equal( await restricted.locator( '[data-crw-list-order="' + fixture.recorded + '"] a' ).count(), 0 );
+		assert.equal( await neutral.getAttribute( 'class' ), 'custrefo-history-badge custrefo-badge-neutral' );
+		assert.equal( await restricted.locator( '[data-custrefo-list-order="' + fixture.recorded + '"] a' ).count(), 0 );
 		const emptyPage = await ready( restricted, fixture.limited_paging );
-		assert.equal( await emptyPage.locator( '.crw-order' ).count(), 0 );
-		await emptyPage.locator( '[data-crw-page="order-next"]' ).click();
+		assert.equal( await emptyPage.locator( '.custrefo-order' ).count(), 0 );
+		await emptyPage.locator( '[data-custrefo-page="order-next"]' ).click();
 		await finished( restricted );
-		assert.equal( await emptyPage.locator( '.crw-order' ).count(), 4 );
+		assert.equal( await emptyPage.locator( '.custrefo-order' ).count(), 4 );
 		await limited.close();
 	} );
 	await check( 'Native retention settings, confirmation and stale generation handling', async () => {
 		await page.goto( settings );
 		await page.getByText( 'Advanced retention settings', { exact: true } ).click();
-		await page.locator( '#crw-history_months' ).selectOption( '12' );
-		await page.locator( '#crw-note_origin_months' ).selectOption( '36' );
+		await page.locator( '#custrefo-history_months' ).selectOption( '12' );
+		await page.locator( '#custrefo-note_origin_months' ).selectOption( '36' );
 		await page.getByRole( 'button', { name: 'Save changes', exact: true } ).click();
-		assert.equal( await page.locator( '#crw-history_months' ).inputValue(), '12' );
-		assert.equal( await page.locator( '#crw-note_origin_months' ).inputValue(), '36' );
+		assert.equal( await page.locator( '#custrefo-history_months' ).inputValue(), '12' );
+		assert.equal( await page.locator( '#custrefo-note_origin_months' ).inputValue(), '36' );
 		await ready( page, fixture.paging );
 		continuation = ( await ( await post( page, fixture.paging, 'history' ) ).json() ).data.next_note;
 		await page.goto( settings );
@@ -403,7 +406,7 @@ async function exercise( page ) {
 	if ( process.env.CRW_F3_LAB ) {
 		await check( 'Visible settings update through an authorized poll and stop after completion', async () => {
 			await page.goto( settings );
-			const view = page.locator( '[data-crw-progress]' );
+			const view = page.locator( '[data-custrefo-progress]' );
 			worker( '\\CustomerReliabilityForWooCommerce\\Worker::tick( 3 );' );
 			await view.locator( 'progress' ).waitFor( { timeout: 24000 } );
 			assert.equal( await view.locator( 'progress' ).getAttribute( 'value' ), '3' );
@@ -425,8 +428,8 @@ async function exercise( page ) {
 		try {
 			const { root } = await client.send( 'DOM.getDocument' );
 			for ( const [ selector, name, property ] of [
-				[ '.crw-subsequent > summary', 'Subsequent orders', 'expanded' ],
-				[ '.crw-add-event textarea', 'Event description (optional)', 'multiline' ],
+				[ '.custrefo-subsequent > summary', 'Subsequent orders', 'expanded' ],
+				[ '.custrefo-add-event textarea', 'Event description (optional)', 'multiline' ],
 			] ) {
 				const { nodeId } = await client.send( 'DOM.querySelector', { nodeId: root.nodeId, selector } );
 				const { nodes } = await client.send( 'Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false } );
@@ -445,7 +448,7 @@ async function exercise( page ) {
 			const panel = await ready( page, fixture.return );
 			await panel.getByRole( 'heading', { name: 'Wcześniejsze zamówienia i prywatne notatki' } ).waitFor();
 			await page.goto( settings );
-			assert.match( await page.locator( '#crw-history_months option[value="12"]' ).innerText(), /12 miesięcy/ );
+			assert.match( await page.locator( '#custrefo-history_months option[value="12"]' ).innerText(), /12 miesięcy/ );
 		} );
 		await check( 'RTL direction and controls in the real admin', async () => {
 			await setLocale( page, 'ar' );

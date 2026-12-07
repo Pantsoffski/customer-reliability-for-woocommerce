@@ -12,7 +12,7 @@ add_filter( 'pre_wp_mail', '__return_true' );
 add_filter(
 	'add_comment_metadata',
 	static function ( $check, $id, $key ) {
-		if ( '_crw_wc_note_origin' === $key && 'CRW synthetic marker write failure.' === get_comment( $id )->comment_content ) {
+		if ( '_custrefo_note_origin' === $key && 'CRW synthetic marker write failure.' === get_comment( $id )->comment_content ) {
 			return false;
 		}
 		return $check;

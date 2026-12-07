@@ -38,7 +38,7 @@ final class AdminCursor {
 	 * @param array $settings Validated retention and history windows.
 	 */
 	public function __construct( int $order, int $generation, array $settings ) {
-		$context   = wp_json_encode( array( 'crw-admin-v1', get_current_blog_id(), get_current_user_id(), $order, $generation, $settings ) );
+		$context   = wp_json_encode( array( 'custrefo-admin-v1', get_current_blog_id(), get_current_user_id(), $order, $generation, $settings ) );
 		$this->key = hash_hmac( 'sha256', $context, Worker::key(), true );
 	}
 

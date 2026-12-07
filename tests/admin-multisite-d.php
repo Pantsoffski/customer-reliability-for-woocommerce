@@ -42,7 +42,7 @@ if ( 'target' === $phase ) {
 		crw_assert( $valid['success'], 'local control token accepted' );
 		foreach ( array( 'foreign', 'expired' ) as $reason ) {
 			$denied = json_decode( crw_ajax( $body + array( 'cursor' => $data[$reason] ), $nonce_action, 409, 'nonce' ), true, 16, JSON_THROW_ON_ERROR );
-			crw_same( 'crw_stale_cursor', $denied['data']['code'], 'generic stale cursor response' );
+			crw_same( 'custrefo_stale_cursor', $denied['data']['code'], 'generic stale cursor response' );
 			crw_assert( ! isset( $denied['data']['html'] ), 'response contains no private data' );
 		}
 	} );

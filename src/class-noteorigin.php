@@ -32,10 +32,9 @@ final class NoteOrigin {
 			return $data;
 		}
 
+		$nonce = AdminNonce::post( 'security' );
 		// phpcs:disable WordPress.Security.ValidatedSanitizedInput -- Strict literal checks for action, note type and canonical positive ID.
-		$nonce = $_POST['security'] ?? '';
-		if ( ! is_string( $nonce ) || ! preg_match( '/\A[a-zA-Z0-9]{10}\z/D', $nonce )
-			|| ! wp_verify_nonce( $nonce, 'add-order-note' ) || 'woocommerce_add_order_note' !== ( $_POST['action'] ?? null )
+		if ( '' === $nonce || ! wp_verify_nonce( $nonce, 'add-order-note' ) || 'woocommerce_add_order_note' !== ( $_POST['action'] ?? null )
 			|| '' !== ( $_POST['note_type'] ?? null ) || ( $_POST['post_id'] ?? null ) !== (string) $id
 			|| ! current_user_can( 'edit_shop_orders' ) || ! current_user_can( 'edit_shop_order', $id ) ) {
 			return $data;

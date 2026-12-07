@@ -48,7 +48,7 @@ if ( 'fresh' === $phase ) {
 		crw_ajax( array_replace( $edit, array( 'operation' => array( 'change_event' ) ) ), $nonce, 403, 'nonce' );
 		foreach ( array( new stdClass(), array( 'bad' ), 123, false ) as $invalid ) {
 			$result = Records::change_event( $id, 'other_issue', 'other_issue', $invalid );
-			crw_assert( is_wp_error( $result ) && 'crw_invalid_record' === $result->get_error_code(), 'PHP writer rejects non-text' );
+			crw_assert( is_wp_error( $result ) && 'custrefo_invalid_record' === $result->get_error_code(), 'PHP writer rejects non-text' );
 		}
 		crw_same( $original, Records::events( $id )[0], 'malformed writes preserve the event' );
 		crw_ajax( $edit + array( 'description' => '' ), $nonce, 200, 'nonce' );

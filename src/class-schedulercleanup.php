@@ -46,7 +46,6 @@ final class SchedulerCleanup {
 				);
 			}
 		}
-		self::clean_legacy( $uninstall, $deadline );
 	}
 
 	/**
@@ -114,90 +113,5 @@ final class SchedulerCleanup {
 				}
 			);
 		} while ( $count );
-	}
-
-	/**
-	 * Clean owned scheduled-action posts from the previously supported store.
-	 *
-	 * @param bool  $uninstall Delete every status when true.
-	 * @param float $deadline Uninstall deadline.
-	 * @throws \RuntimeException When legacy resources cannot be removed.
-	 */
-	private static function clean_legacy( bool $uninstall, float $deadline ): void {
-		global $wpdb;
-
-		$taxonomy           = 'action-group';
-		$temporary_taxonomy = false;
-		try {
-			foreach ( Resources::AS_HOOKS as $hook ) {
-				$last = 0;
-				do {
-					if ( microtime( true ) >= $deadline ) {
-						throw new \RuntimeException( 'CRW legacy scheduler cleanup ran out of time.' );
-					}
-					$rows = Database::rows(
-						$wpdb->prepare(
-							'SELECT DISTINCT p.ID,p.post_status FROM %i p JOIN %i r ON p.ID=r.object_id JOIN %i tax USING(term_taxonomy_id) JOIN %i t USING(term_id)
-							WHERE tax.taxonomy=%s AND t.name=%s AND BINARY t.name=%s AND p.post_type=%s AND BINARY p.post_title=%s AND p.ID>%d ORDER BY p.ID LIMIT 100',
-							$wpdb->posts,
-							$wpdb->term_relationships,
-							$wpdb->term_taxonomy,
-							$wpdb->terms,
-							$taxonomy,
-							Resources::AS_GROUP,
-							Resources::AS_GROUP,
-							'scheduled-action',
-							$hook,
-							$last
-						)
-					);
-					foreach ( $rows as $row ) {
-						$last = (int) $row['ID'];
-						if ( $uninstall ) {
-							if ( ! taxonomy_exists( $taxonomy ) ) {
-								register_taxonomy( $taxonomy, 'scheduled-action', array( 'public' => false ) );
-								$temporary_taxonomy = true;
-							}
-							if ( ! wp_delete_post( $last, true ) ) {
-								throw new \RuntimeException( 'CRW could not remove a scheduled action.' );
-							}
-						} elseif ( 'pending' === $row['post_status'] ) {
-							wp_update_post(
-								array(
-									'ID'          => $last,
-									'post_status' => 'canceled',
-								)
-							);
-						}
-					}
-					$batch_size = count( $rows );
-				} while ( 100 === $batch_size );
-			}
-			if ( $uninstall ) {
-				$terms = Database::rows(
-					$wpdb->prepare(
-						'SELECT t.term_id FROM %i tax JOIN %i t USING(term_id) LEFT JOIN %i r USING(term_taxonomy_id)
-						WHERE tax.taxonomy=%s AND t.name=%s AND BINARY t.name=%s AND r.object_id IS NULL',
-						$wpdb->term_taxonomy,
-						$wpdb->terms,
-						$wpdb->term_relationships,
-						$taxonomy,
-						Resources::AS_GROUP,
-						Resources::AS_GROUP
-					)
-				);
-				if ( $terms && ! taxonomy_exists( $taxonomy ) ) {
-					register_taxonomy( $taxonomy, 'scheduled-action', array( 'public' => false ) );
-					$temporary_taxonomy = true;
-				}
-				foreach ( $terms as $term ) {
-					wp_delete_term( (int) $term['term_id'], $taxonomy );
-				}
-			}
-		} finally {
-			if ( $temporary_taxonomy ) {
-				unregister_taxonomy( $taxonomy );
-			}
-		}
 	}
 }

@@ -8,10 +8,12 @@ Review earlier purchases from the WooCommerce order screen, including purchases 
 
 Customer Reliability works with HPOS and the legacy WooCommerce order store. It processes data locally without telemetry. Match quality depends on the available order details, and the panel shows when the history is incomplete.
 
-Version 1.0.1 supports WordPress 7.0 or later with WooCommerce 11.2.2 or later.
+Version 1.0.2 supports WordPress 7.0 or later with WooCommerce 11.2.2 or later.
+
+> **Version 1.0.2 requires a fresh installation.** If you use 0.x, 1.0.0 or 1.0.1, back up your site and run the previous version’s own uninstaller before you install 1.0.2. Reapply your settings and let the plugin rebuild its index. Uninstalling removes the earlier plugin’s internal data, including recorded events, matching corrections and privacy exclusions. The original WooCommerce data stays in place. [Upgrade instructions](docs/UPGRADING.md)
 
 - [Installation, compatibility, privacy and FAQ](readme.txt)
-- [Download the 1.0.1 installation ZIP](https://github.com/Pantsoffski/customer-reliability-for-woocommerce/releases/tag/v1.0.1)
+- [Download the 1.0.2 installation ZIP](https://github.com/Pantsoffski/customer-reliability-for-woocommerce/releases/tag/v1.0.2)
 - [Build and dependency isolation](BUILD.md)
 - [Translations and language packs](docs/TRANSLATING.md)
 - [Run the local tests](docs/TESTING.md)

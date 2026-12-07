@@ -331,7 +331,7 @@ final class Records {
 				}
 				if ( $kind !== $replacement ) {
 					if ( Database::rows( $wpdb->prepare( 'SELECT 1 FROM %i WHERE order_id=%d AND kind=%s AND related_order_id=0 AND created_gmt>=%s LIMIT 1', $table, $id, $replacement, $cutoff ) ) ) {
-						return new \WP_Error( 'crw_event_conflict', __( 'That category is already recorded for this order. Edit the existing event or choose another category.', 'customer-reliability-for-woocommerce' ) );
+						return new \WP_Error( 'custrefo_event_conflict', __( 'That category is already recorded for this order. Edit the existing event or choose another category.', 'customer-reliability-for-woocommerce' ) );
 					}
 					self::delete( $id, 0, $replacement );
 				}
@@ -419,7 +419,7 @@ final class Records {
 	 * @return \WP_Error
 	 */
 	private static function invalid(): \WP_Error {
-		return new \WP_Error( 'crw_invalid_record', __( 'Choose a supported event or two distinct orders.', 'customer-reliability-for-woocommerce' ) );
+		return new \WP_Error( 'custrefo_invalid_record', __( 'Choose a supported event or two distinct orders.', 'customer-reliability-for-woocommerce' ) );
 	}
 
 	/**
@@ -429,6 +429,6 @@ final class Records {
 	 * @return \WP_Error
 	 */
 	public static function invalid_description(): \WP_Error {
-		return new \WP_Error( 'crw_invalid_record', __( 'Enter a plain-text description with up to 1,000 Unicode characters.', 'customer-reliability-for-woocommerce' ) );
+		return new \WP_Error( 'custrefo_invalid_record', __( 'Enter a plain-text description with up to 1,000 Unicode characters.', 'customer-reliability-for-woocommerce' ) );
 	}
 }

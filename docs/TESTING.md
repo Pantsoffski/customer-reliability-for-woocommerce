@@ -29,16 +29,18 @@ For the WordPress.org capture, use an English sandbox with USD, a dollar sign on
 
 To exercise classic, block, REST and admin order creation, generate a fixture with `wp eval-file /crw/tests/commerce-e.php seed hpos`, use the resulting JSON with `tests/commerce-browser-e.mjs`, then run `wp eval-file /crw/tests/commerce-e.php check hpos`. Keep the credentials in that temporary fixture private. The check revokes the synthetic application password.
 
-## Updates, privacy and uninstall
-
-For the 0.4.3 upgrade, install and activate the archived ZIP, run `tests/stage-f4.php before-g1 hpos`, install the final ZIP over the active plugin, and run `tests/stage-f4.php after-g1 hpos`. The same procedure covers CPT. For direct paths from 0.4.0 and 0.4.1 use the `before` phases of `stage-f2.php` and `stage-f3.php`, respectively. After installing 1.0.0 use `stage-f2.php after-g1` or `stage-f3.php after hpos` as appropriate.
+## Earlier releases, privacy and uninstall
 
 Run `tests/resume.php interrupt` and `continue` in separate WP-CLI processes. For concurrent erasure run `tests/privacy-race-c.php seed hpos`, then launch `publish hpos` and `erase hpos` in parallel. For the uninstall test run `tests/lifecycle.php before` on a site without CRW resources, install and activate the release ZIP, then use `seed`, `paused`, `resumed`, and `partial` at the matching points in the lifecycle. Use the actual WordPress uninstall command and run `after` on each site. Repeat with WooCommerce active, inactive, and absent. The network tests include `admin-multisite-d.php` for site-bound cursors and `uninstall-e.php lock` and `checkpoint` for interrupted cleanup.
 
-For G4A, run `stage-f4.php before-g4a hpos` on the submitted 1.0.0 ZIP and `after-g4a hpos` after replacing it with 1.0.1. After fresh activation, use `review-g4a.php fresh` to check table collations, and `review-g4a.php description` to check typed inputs. The `restricted` and `missing-lock` cases require an installed, inactive CRW on a clean synthetic site. Install the Polish catalog using [the shared language directory](TRANSLATING.md) for localized browser cases.
+For fresh activation, use `review-g4a.php fresh` to check table collations and `review-g4a.php description` to check typed inputs. The `restricted` and `missing-lock` cases require an installed, inactive CRW on a clean synthetic site. Install the Polish catalog using [the shared language directory](TRANSLATING.md) for localized browser cases.
+
+For 1.0.2, run `review-g4d-nonce.php hpos` and repeat in CPT. For the switch from an earlier package, use `lifecycle.php before legacy` before installing 1.0.0 or 1.0.1 and `lifecycle.php seed legacy` on the active earlier release. Uninstall that ZIP using WordPress and verify with `lifecycle.php after legacy`. Run the [read-only inventory](UPGRADING.md#check-for-an-earlier-installation) and confirm both namespaces are clean. Install 1.0.2 from scratch and run `lifecycle.php reinstalled` to check the new key and the reindex of the retained orders. Repeat the lifecycle checks with the default resource profile, then verify both namespaces after uninstall. Use WordPress 7.0.9 or later for the 1.0.0 starting package.
 
 ## Measurements and release checks
 
 Use the isolated `bench_` tables and port 8093. `benchmark-fixtures-e.php grow SIZE` prepares the native stores at the requested size. `benchmark-refunds-f4.php SIZE` adds native and reproducible bulk refunds. Run `benchmark-fixtures-e.php hpos SIZE` to confirm the store, data and worker state, then run `benchmark-d.php hpos SIZE standard stage-e stage-g1`. Repeat for CPT and with the `hot` dataset. Measure the same fixtures, PHP configuration and Redis mode on both released ZIPs. The G1 probe uses test-only WordPress capability and query instrumentation. For a full rebuild and a native incremental batch, run `benchmark-index-g1.php hpos` on the 1,000 order fixture and repeat with `cpt`.
+
+For the 1.0.1 versus 1.0.2 comparison, keep the same native 100,000-order synthetic dataset. In the 1.0.2 test installation, run `benchmark-fixtures-e.php reindex-existing 100000` to build and measure its fresh namespace before running the HTTP probes. The command creates the equivalent benchmark events after indexing.
 
 Run official Plugin Check against the installed release, including runtime checks. Validate and audit the locked Composer dependencies, check PHP and JavaScript syntax, and compare the ZIP and every file against the generated manifest. Build instructions are in [BUILD.md](../BUILD.md).

@@ -30,7 +30,7 @@ if ( 'interrupt' === $phase ) {
 		crw_same( $saved['generation'], $current['generation'], 'durable generation' );
 		$added = crw_order( array( 'billing' => array( 'email' => 'after-checkpoint@example.invalid' ) ) );
 		crw_assert( $added->get_id() > $current['high_water'], 'order arrived after the recorded upper bound' );
-		crw_drain( 7 );
+		crw_drain( 7, 400 );
 		crw_same( $saved['generation'], Worker::status()['generation'], 'worker continued without a restart' );
 		crw_same( Index::READY, (int) Index::projection( $added->get_id() )['phase'], 'new arrival was processed in the same pass' );
 	} );

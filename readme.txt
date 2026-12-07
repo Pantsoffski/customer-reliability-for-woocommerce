@@ -4,7 +4,7 @@ Tags: woocommerce, customer history, order history, refunds, order notes
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -45,13 +45,17 @@ Staff should record only the information needed to handle the order. Event descr
 
 **Source code and builds**
 
-The [source tag for 1.0.1](https://github.com/Pantsoffski/customer-reliability-for-woocommerce/tree/v1.0.1) is the reference for the release builder, locked dependencies and [instructions for reproducing the installation ZIP](https://github.com/Pantsoffski/customer-reliability-for-woocommerce/blob/v1.0.1/BUILD.md).
+The [source tag for 1.0.2](https://github.com/Pantsoffski/customer-reliability-for-woocommerce/tree/v1.0.2) is the reference for the release builder, locked dependencies and [instructions for reproducing the installation ZIP](https://github.com/Pantsoffski/customer-reliability-for-woocommerce/blob/v1.0.2/BUILD.md).
 
 **Translations**
 
 WordPress loads available language packs from its shared plugin languages directory. The installation ZIP uses English source strings and distribution through WordPress.org language packs.
 
 == Installation ==
+
+**Moving from 1.0.1 or earlier**
+
+Back up the site and uninstall the earlier release using WordPress's Delete action while that release is still installed. This deletes the previous plugin's index, settings, recorded events, matching corrections and other plugin data. WordPress accounts and WooCommerce orders, refunds and notes are retained. Install 1.0.2 as a fresh plugin, configure it and let it build a new index. Replacing the earlier ZIP in place is unsupported.
 
 1. Install and activate WooCommerce if it is not already active.
 2. Install and activate Customer Reliability for WooCommerce. WordPress can also install the release ZIP through Plugins > Add New Plugin > Upload Plugin.
@@ -120,6 +124,12 @@ Deactivation pauses the index and keeps the plugin's data. Uninstalling removes 
 8. Adjust the history period and retention settings from WooCommerce.
 
 == Changelog ==
+
+= 1.0.2 =
+
+* Sanitize and validate request nonces before calling the WordPress verifier.
+* Use the custrefo prefix throughout the plugin, including database resources, admin controls and the event category action.
+* Moving from 1.0.1 or an earlier release requires uninstalling that version with its own uninstall procedure before installing 1.0.2. This removes old plugin data. WordPress and WooCommerce records are retained.
 
 = 1.0.1 =
 
