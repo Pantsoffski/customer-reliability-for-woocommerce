@@ -65,12 +65,15 @@ final class History {
 			$seed     = self::seed( $order, $key );
 			$cutoff   = self::cutoff( $settings );
 			$frequent = array();
+			$anchor   = $seed;
+			$first    = array();
 
 			if ( null !== $before ) {
 				if ( ! self::valid_cursor( $before, $seed['before'], $generation, $subsequent ) ) {
 					return new \WP_Error( 'custrefo_stale_cursor', __( 'Reload the first page of customer history.', 'customer-reliability-for-woocommerce' ) );
 				}
-				$frequent       = self::frequent( Index::candidates( array( $seed ), $cutoff, $generation, $subsequent ) );
+				$first          = Index::candidates( array( $seed ), $cutoff, $generation, $subsequent );
+				$frequent       = self::frequent( $first );
 				$seed['before'] = $before;
 			}
 			$rows = Index::candidates( array( $seed ), $cutoff, $generation, $subsequent );
@@ -94,13 +97,18 @@ final class History {
 			$excluded = Records::exclusions( $eligible, $settings );
 			$loaded   = OrderSource::load( array_keys( $eligible ) );
 			$staff    = self::is_staff( $seed['profile']['account'] );
+			$profiles = array();
 			foreach ( $eligible as $candidate_id => $row ) {
 				$candidate = $loaded[ $candidate_id ] ?? null;
 				if ( isset( $excluded[ Records::pair_key( $id, $candidate_id ) ] ) || ! $candidate || ! current_user_can( 'edit_shop_order', $candidate_id ) || OrderSource::created( $candidate ) !== $row['created_gmt']
 					|| 'yes' === $candidate->get_meta( '_anonymized', true, 'edit' ) ) {
 					continue;
 				}
-				$matched = Matcher::compare( $seed['profile'], Normalizer::profile( $candidate ), $frequent, $staff );
+				$profiles[ $candidate_id ] = array(
+					'date'    => $row['created_gmt'],
+					'profile' => Normalizer::profile( $candidate ),
+				);
+				$matched                   = Matcher::compare( $seed['profile'], $profiles[ $candidate_id ]['profile'], $frequent, $staff );
 				if ( ! $matched ) {
 					continue;
 				}
@@ -122,6 +130,15 @@ final class History {
 					$result['possible'][] = $item;
 				}
 			}
+			$limited = HistoryGuard::verify( array( $id => $anchor ), $state, $rows, $profiles, $cutoff, $subsequent, $before, $first );
+			if ( ! empty( $limited[ $id ] ) ) {
+				$result['strong']   = array();
+				$result['possible'] = array();
+				$result['statuses'] = array();
+				$result['more']     = false;
+				$result['next']     = null;
+			}
+			$result['index']['complete'] = ! isset( $limited[ $id ] ) && ! in_array( 0, array_map( 'intval', array_column( $rows, 'eligible' ) ), true );
 			return $result;
 		} catch ( \Throwable $exception ) {
 			return self::unavailable();
@@ -207,7 +224,8 @@ final class History {
 
 			$settings = Settings::get();
 			$groups   = array();
-			$rows     = Index::candidates( $seeds, self::cutoff( $settings ), $state['generation'] );
+			$cutoff   = self::cutoff( $settings );
+			$rows     = Index::candidates( $seeds, $cutoff, $state['generation'] );
 			$excluded = Records::exclusions( $rows, $settings );
 			foreach ( $rows as $row ) {
 				$groups[ (int) $row['source_id'] ][] = $row;
@@ -268,10 +286,24 @@ final class History {
 					$result[ $source_id ]['has_strong_with_event'] = true;
 				}
 			}
-			if ( $state['complete'] && $strong_pairs ) {
+			if ( $strong_by_source && $state['history_complete'] && ! $state['worker_error'] ) {
 				$refunds = Refunds::for_orders( array_intersect_key( $profiles, $strong_pairs ) );
 				foreach ( $strong_by_source as $id => $statuses ) {
 					$result[ $id ]['counts'] = Refunds::counts( $statuses, $refunds );
+				}
+			}
+			$limited = HistoryGuard::verify( $seeds, $state, $rows, array_intersect_key( $profiles, array_flip( array_column( $rows, 'order_id' ) ) ), $cutoff );
+			foreach ( $seeds as $id => $seed ) {
+				if ( ! empty( $limited[ $id ] ) ) {
+					$result[ $id ]['has_strong_with_event'] = false;
+					$result[ $id ]['has_strong_adverse']    = false;
+					$result[ $id ]['has_strong']            = false;
+					$result[ $id ]['has_weak']              = false;
+					$result[ $id ]['has_probable']          = false;
+				}
+				$result[ $id ]['index_complete'] = ! isset( $limited[ $id ] );
+				if ( isset( $limited[ $id ] ) || $result[ $id ]['scope_limited'] ) {
+					unset( $result[ $id ]['counts'] );
 				}
 			}
 			return $result;

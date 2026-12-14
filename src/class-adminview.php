@@ -42,7 +42,7 @@ final class AdminView {
 			<p class="custrefo-context"><?php echo esc_html( self::index_label( $page['index'] ) ); ?></p>
 		<?php } ?>
 		<?php
-		if ( $page['strong'] && ! $page['subsequent'] ) {
+		if ( $page['strong'] && ! $page['subsequent'] && $page['index']['complete'] ) {
 			self::metrics( $page );
 		}
 		if ( ! $page['strong'] && ! $page['possible'] ) {

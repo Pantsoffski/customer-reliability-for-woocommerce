@@ -1,4 +1,10 @@
-# Move to Customer Reliability for WooCommerce 1.0.2
+# Update Customer Reliability for WooCommerce
+
+## From 1.0.2 to 1.0.3
+
+Back up the site, then use the normal plugin update process. Keep the existing installation. Deleting it would remove the plugin's data. Version 1.0.3 uses the same schema, matching rules and site key. The current index, pending changes, settings, events, corrections, privacy exclusions and note markers stay in place. A running scan resumes from its saved checkpoint. Check **WooCommerce > Settings > Customer history** after updating.
+
+## From versions earlier than 1.0.2
 
 Moving from 0.x, 1.0.0 or 1.0.1 requires uninstalling the previous release before installing 1.0.2. Replacing the ZIP in place is unsupported. The previous uninstaller removes the plugin's index, HMAC key, settings, event descriptions, category assignments, matching corrections, privacy exclusions, note provenance and screen preferences. WordPress accounts and the original WooCommerce orders, order notes, refunds and customer data are kept by that uninstaller.
 

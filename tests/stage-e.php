@@ -62,10 +62,27 @@ crw_case( 'Off-page completed order with independent list pagination, filter and
 	crw_e_badge( $filter, $current, $prior, 'positive', 'Returning' );
 	crw_assert( str_contains( crw_e_detail( $current ), 'Order #' . $prior ), 'same completed order in detail history' );
 } );
+crw_case( 'Live list and history AJAX distinguish an unrelated write from a backdated match before cron', static function () use ( $filter, $contact, $current, $prior ): void {
+	$queued = crw_order( array( 'billing' => array( 'email' => wp_generate_uuid4() . '@example.invalid' ), 'date' => time() - 600, 'status' => 'completed' ) );
+	try {
+		crw_assert( ! Worker::status()['complete'], 'live queue is present' );
+		crw_e_badge( $filter, $current, $prior, 'positive', 'Returning' );
+		crw_assert( str_contains( crw_e_detail( $current ), 'History ready' ), 'unrelated updates leave the panel complete' );
+		$queued->set_address( $contact, 'billing' );
+		$queued->save();
+		crw_e_badge( $filter, $current, $prior, 'neutral', 'Indexing…' );
+		$html = crw_e_detail( $current );
+		crw_assert( str_contains( $html, 'History may be incomplete' ) && str_contains( $html, 'Order #' . $prior ), 'panel retains confirmed history and warns' );
+	} finally {
+		$queued->delete( true );
+		crw_drain();
+	}
+	crw_e_badge( $filter, $current, $prior, 'positive', 'Returning' );
+} );
 crw_case( 'Cancelled history is amber and an explicit authorized event is red', static function () use ( $older, $filter, $current, $prior ): void {
 	$older->set_status( 'cancelled' );
 	$older->save();
-	crw_drain();
+	crw_assert( Worker::status()['complete'], 'operational save needs no cron' );
 	crw_e_badge( $filter, $current, $prior, 'review', 'Review history' );
 	crw_same( true, Records::add_event( $prior, 'no_contact' ), 'native matching order event' );
 	crw_e_badge( $filter, $current, $prior, 'issue', 'Issue in history' );
@@ -111,7 +128,8 @@ crw_case( 'Stale ready projection cannot disclose an event after unrelated live 
 		}
 		$edited->save();
 		crw_same( $before, Index::projection( $prior ), 'native contact changed with old ready tokens intact' );
-		crw_e_badge( $filter, $current, $prior, 'neutral', 'No history' );
+		crw_e_badge( $filter, $current, $prior, 'neutral', 'Indexing…' );
+		crw_assert( ! History::page( $current )['index']['complete'], 'mismatched ready projection cannot prove absence' );
 		crw_assert( ! str_contains( crw_e_detail( $current ), 'Order #' . $prior ), 'live data also revalidated by detail API' );
 	} finally {
 		add_action( 'woocommerce_update_order', array( Hooks::class, 'saved' ), 100, 2 );

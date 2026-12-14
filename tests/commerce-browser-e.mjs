@@ -63,6 +63,7 @@ try {
 	} );
 	await exercise( 'blocks', 'both', async ( page ) => {
 		await addToCheckout( page, 'blocks' );
+		await page.waitForLoadState( 'networkidle' );
 		await page.locator( '#email' ).fill( email( 'blocks' ) );
 		for ( const [ key, value ] of Object.entries( names ) ) {
 			const field = page.locator( '#billing-' + key );
@@ -70,6 +71,9 @@ try {
 				await field.fill( value );
 			}
 		}
+		// Commit the last field and let the Store API finish updating the cart session.
+		await page.locator( '#email' ).focus();
+		await page.waitForLoadState( 'networkidle' );
 		const request = page.waitForResponse( ( response ) => decodeURIComponent( response.url() ).includes( '/wc/store/v1/checkout' ) && response.request().method() === 'POST' );
 		await page.locator( '.wc-block-components-checkout-place-order-button' ).click();
 		const response = await request;

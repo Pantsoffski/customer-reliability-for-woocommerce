@@ -1,6 +1,6 @@
 # Rebuild an installation ZIP
 
-Use PHP 8.3 or later with intl, mbstring and Zip, and Composer 2. Run these commands from the source project. Use the source tag for the version you want to rebuild. [Source for 1.0.2](https://github.com/Pantsoffski/customer-reliability-for-woocommerce/tree/v1.0.2) · [Source for 1.0.1](https://github.com/Pantsoffski/customer-reliability-for-woocommerce/tree/v1.0.1)
+Use PHP 8.3 or later with intl, mbstring and Zip, and Composer 2. Run these commands from the source project. Use the source tag for the version you want to rebuild. [Source for 1.0.3](https://github.com/Pantsoffski/customer-reliability-for-woocommerce/tree/v1.0.3) · [Source for 1.0.2](https://github.com/Pantsoffski/customer-reliability-for-woocommerce/tree/v1.0.2) · [Source for 1.0.1](https://github.com/Pantsoffski/customer-reliability-for-woocommerce/tree/v1.0.1)
 
 ```sh
 composer install --no-dev --no-plugins --no-scripts --prefer-dist
@@ -15,6 +15,8 @@ The builder creates the installation ZIP, a SHA-256 file, and a JSON manifest wi
 The 1.0.1 and 1.0.2 reference builds use PHP 8.4.28 with libzip 1.11.3 and zlib 1.3.1. Each GitHub release provides its installation ZIP and checksum. [Release 1.0.2](https://github.com/Pantsoffski/customer-reliability-for-woocommerce/releases/tag/v1.0.2) · [Release 1.0.1](https://github.com/Pantsoffski/customer-reliability-for-woocommerce/releases/tag/v1.0.1)
 
 ## Runtime and dependency isolation
+
+For 1.0.3 use PHP 8.4.28, libzip 1.11.3 and zlib 1.3.1 to reproduce the reference archive. Compare the ZIP, JSON manifest and SHA-256 file with the [1.0.3 release assets](https://github.com/Pantsoffski/customer-reliability-for-woocommerce/releases/tag/v1.0.3). Verify each extracted file against the manifest. The distribution includes the WordPress 7.2 compatibility header. It uses the same schema and signal format as 1.0.2. [Verification procedure](docs/TESTING.md#incremental-indexing-in-103)
 
 | Source dependency | License | Purpose |
 | --- | --- | --- |

@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-07T09:31:19+00:00\n"
-"Project-Id-Version: Customer Reliability for WooCommerce 1.0.2\n"
+"POT-Creation-Date: 2026-12-14T14:53:46+00:00\n"
+"Project-Id-Version: Customer Reliability for WooCommerce 1.0.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/customer-reliability-for-woocommerce\n"
 "X-Domain: customer-reliability-for-woocommerce\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -134,53 +134,61 @@ msgid "History ready"
 msgstr ""
 
 #: src/class-adminprogress.php:69
-msgid "Indexing orders"
+msgid "Updating recent changes"
 msgstr ""
 
 #: src/class-adminprogress.php:70
-msgid "Waiting for the next indexing task"
+msgid "Indexing orders"
 msgstr ""
 
 #: src/class-adminprogress.php:71
-msgid "Indexing is delayed. Check scheduled tasks."
+msgid "Waiting for the next indexing task"
 msgstr ""
 
 #: src/class-adminprogress.php:72
-msgid "Indexing needs attention. Automatic retries are scheduled."
+msgid "Indexing is delayed. Check scheduled tasks."
 msgstr ""
 
 #: src/class-adminprogress.php:73
+msgid "Indexing needs attention. Automatic retries are scheduled."
+msgstr ""
+
+#: src/class-adminprogress.php:74
 msgid "Preparing order history"
 msgstr ""
 
+#: src/class-adminprogress.php:88
+msgid "Rebuilding order history"
+msgstr ""
+
 #. translators: 1: processed orders, 2: total orders, 3: completion percentage.
-#: src/class-adminprogress.php:90
+#: src/class-adminprogress.php:94
 #, php-format
 msgid "%1$s / %2$s · %3$s%%"
 msgstr ""
 
-#: src/class-adminprogress.php:93
+#: src/class-adminprogress.php:97
 msgid "Order indexing progress"
 msgstr ""
 
 #. translators: %s: processed order count.
-#: src/class-adminprogress.php:98
+#: src/class-adminprogress.php:102
 #, php-format
 msgid "%s processed"
 msgstr ""
 
-#: src/class-adminprogress.php:101
+#: src/class-adminprogress.php:105
 msgid "Total pending verification."
 msgstr ""
 
 #. translators: 1: indexed orders, 2: skipped orders, 3: orders awaiting a retry.
-#: src/class-adminprogress.php:109
+#: src/class-adminprogress.php:113
 #, php-format
 msgid "%1$s indexed · %2$s skipped · %3$s to retry"
 msgstr ""
 
 #. translators: %s: last worker date and time.
-#: src/class-adminprogress.php:117
+#: src/class-adminprogress.php:121
 #, php-format
 msgid "Last indexing activity: %s"
 msgstr ""
@@ -638,20 +646,20 @@ msgstr ""
 msgid "Record a specific, observed problem with a return, such as a damaged item or missing parts. A regular return does not call for an issue report."
 msgstr ""
 
-#: src/class-history.php:71
+#: src/class-history.php:74
 #: src/class-notes.php:37
 msgid "Reload the first page of customer history."
 msgstr ""
 
-#: src/class-history.php:147
+#: src/class-history.php:153
 msgid "The customer history batch exceeds its allowed size."
 msgstr ""
 
-#: src/class-history.php:485
+#: src/class-history.php:560
 msgid "You cannot view this customer history."
 msgstr ""
 
-#: src/class-history.php:494
+#: src/class-history.php:569
 msgid "Customer history is temporarily unavailable."
 msgstr ""
 
@@ -792,7 +800,7 @@ msgstr ""
 msgid "Customer history settings could not be saved."
 msgstr ""
 
-#: src/class-worker.php:119
+#: src/class-worker.php:133
 msgid "You cannot rebuild the customer history index."
 msgstr ""
 

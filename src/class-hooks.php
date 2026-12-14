@@ -15,19 +15,10 @@ defined( 'ABSPATH' ) || exit;
 /** Invalidates derived data after native source changes. */
 final class Hooks {
 
-	/**
-	 * Parent orders being saved as part of a native refund in this request.
-	 *
-	 * @var array<int,bool>
-	 */
-	private static array $refund_parents = array();
-
 	/** Register supported order lifecycle hooks. */
 	public static function register(): void {
 		add_action( 'woocommerce_new_order', array( self::class, 'saved' ), 100, 2 );
 		add_action( 'woocommerce_update_order', array( self::class, 'saved' ), 100, 2 );
-		add_action( 'woocommerce_create_refund', array( self::class, 'refund_started' ) );
-		add_action( 'woocommerce_order_refunded', array( self::class, 'refund_finished' ) );
 		add_action( 'woocommerce_trash_order', array( self::class, 'changed' ) );
 		add_action( 'woocommerce_untrash_order', array( self::class, 'changed' ) );
 		add_action( 'woocommerce_delete_order', array( self::class, 'deleted' ) );
@@ -68,45 +59,41 @@ final class Hooks {
 	 * @param mixed $order WooCommerce order object.
 	 */
 	public static function saved( int $id, mixed $order = null ): void {
-		if ( $order instanceof \WC_Order && 'shop_order' === $order->get_type() ) {
-			if ( isset( self::$refund_parents[ $id ] ) && doing_action( 'woocommerce_update_order' ) && self::same_refund_identity( $id, $order ) ) {
-				return;
-			}
-			self::changed( $id );
+		if ( $order instanceof \WC_Order && 'shop_order' !== $order->get_type() ) {
+			return;
 		}
+		// WooCommerce can already have applied the changes. An empty change set proves nothing.
+		if ( 'woocommerce_update_order' === current_action() && $order instanceof \WC_Order
+			&& $id === $order->get_id() && self::unchanged( $order ) ) {
+			return;
+		}
+		self::changed( $id );
 	}
 
 	/**
-	 * Recognize the parent saves performed by WooCommerce's refund workflow.
+	 * Only a ready projection in the active generation can survive a save.
+	 * Never suppress a new revision for an in-flight dirty snapshot.
 	 *
-	 * @param \WC_Order_Refund $refund Refund about to be written.
-	 */
-	public static function refund_started( \WC_Order_Refund $refund ): void {
-		self::$refund_parents[ $refund->get_parent_id( 'edit' ) ] = true;
-	}
-
-	/**
-	 * Stop checking identity after the native refund workflow completes.
-	 *
-	 * @param int $id Refunded parent order ID.
-	 */
-	public static function refund_finished( int $id ): void {
-		unset( self::$refund_parents[ $id ] );
-	}
-
-	/**
-	 * Leave a matching projection ready when only live refund data changed.
-	 *
-	 * @param int       $id Refunded parent order ID.
-	 * @param \WC_Order $order Live parent after the native save.
+	 * @param \WC_Order $order Native object at the update hook.
 	 * @return bool
 	 */
-	private static function same_refund_identity( int $id, \WC_Order $order ): bool {
+	private static function unchanged( \WC_Order $order ): bool {
 		try {
-			return Records::active( $order ) && Index::matches(
-				$id,
-				OrderSource::created( $order ),
-				Normalizer::tokens( Normalizer::profile( $order ), Worker::key() )
+			if ( ! Records::active( $order ) ) {
+				return false;
+			}
+			$created = OrderSource::created( $order );
+			$months  = Settings::get()['retention_months'];
+			if ( $created < Settings::cutoff( $months ) ) {
+				return false;
+			}
+			$state      = (array) get_option( Resources::STATE, array() );
+			$generation = Worker::generation( $state, $months );
+			return $generation && Index::matches(
+				$order->get_id(),
+				$created,
+				$generation,
+				static fn(): array => Normalizer::tokens( Normalizer::profile( $order ), Worker::key() )
 			);
 		} catch ( \Throwable $exception ) {
 			return false;

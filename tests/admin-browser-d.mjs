@@ -196,8 +196,15 @@ async function exercise( page ) {
 		await page.locator( '#show-settings-link' ).press( 'Enter' );
 		const choice = page.locator( '#custrefo_history-hide' );
 		assert.ok( await choice.isChecked() );
-		await choice.uncheck();
-		await choice.check();
+		// WordPress persists both changes asynchronously. Wait for the first
+		// write before restoring the column, and for the second before navigation.
+		for ( const checked of [ false, true ] ) {
+			const saved = page.waitForResponse( ( response ) => response.url().includes( 'admin-ajax.php' )
+				&& response.request().postData()?.includes( 'action=hidden-columns' ) );
+			await choice.setChecked( checked );
+			assert.ok( ( await saved ).ok() );
+			assert.equal( await choice.isChecked(), checked );
+		}
 	} );
 	await check( 'Native edit metabox for an order without prior history', async () => {
 		const panel = await ready( page, fixture.empty );

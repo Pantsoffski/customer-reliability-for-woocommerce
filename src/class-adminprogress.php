@@ -22,7 +22,7 @@ final class AdminProgress {
 			return;
 		}
 		$state = self::snapshot();
-		if ( $compact && $state['complete'] ) {
+		if ( $compact && ( $state['complete'] || 'updating' === $state['phase'] ) ) {
 			return;
 		}
 		?>
@@ -66,6 +66,7 @@ final class AdminProgress {
 	public static function render( array $state, bool $compact ): void {
 		$label = match ( $state['phase'] ) {
 			'complete' => __( 'History ready', 'customer-reliability-for-woocommerce' ),
+			'updating' => __( 'Updating recent changes', 'customer-reliability-for-woocommerce' ),
 			'running' => __( 'Indexing orders', 'customer-reliability-for-woocommerce' ),
 			'waiting' => __( 'Waiting for the next indexing task', 'customer-reliability-for-woocommerce' ),
 			'delayed' => __( 'Indexing is delayed. Check scheduled tasks.', 'customer-reliability-for-woocommerce' ),
@@ -83,7 +84,10 @@ final class AdminProgress {
 		?>
 		<div class="custrefo-progress-body custrefo-tone-<?php echo esc_attr( $tone ); ?>">
 		<strong class="custrefo-progress-title"><span class="dashicons dashicons-<?php echo $state['complete'] ? 'yes-alt' : 'clock'; ?>" aria-hidden="true"></span><?php echo esc_html( $label ); ?></strong>
-		<?php if ( null !== $total ) { ?>
+		<?php if ( ! empty( $state['rebuilding'] ) ) { ?>
+			<span><?php esc_html_e( 'Rebuilding order history', 'customer-reliability-for-woocommerce' ); ?></span>
+		<?php } ?>
+		<?php if ( empty( $state['updating'] ) && null !== $total ) { ?>
 			<span class="custrefo-progress-number">
 				<?php
 				/* translators: 1: processed orders, 2: total orders, 3: completion percentage. */
@@ -91,7 +95,7 @@ final class AdminProgress {
 				?>
 			</span>
 			<progress aria-label="<?php esc_attr_e( 'Order indexing progress', 'customer-reliability-for-woocommerce' ); ?>" max="<?php echo esc_attr( (string) max( 1, $total ) ); ?>" value="<?php echo esc_attr( (string) ( $total ? $done : 1 ) ); ?>"></progress>
-		<?php } else { ?>
+		<?php } elseif ( empty( $state['updating'] ) ) { ?>
 			<span>
 				<?php
 				/* translators: %s: processed order count. */
@@ -102,7 +106,7 @@ final class AdminProgress {
 				<?php } ?>
 			</span>
 		<?php } ?>
-		<?php if ( ! $compact && null !== $state['indexed'] ) { ?>
+		<?php if ( ! $compact && empty( $state['updating'] ) && null !== $state['indexed'] ) { ?>
 			<p>
 				<?php
 				/* translators: 1: indexed orders, 2: skipped orders, 3: orders awaiting a retry. */

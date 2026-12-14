@@ -2,9 +2,9 @@
 Contributors: piotr-pesta
 Tags: woocommerce, customer history, order history, refunds, order notes
 Requires at least: 7.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -41,11 +41,11 @@ Staff should record only the information needed to handle the order. Event descr
 * WordPress 7.0 or later and WooCommerce 11.2.2 or later. Use current security updates for your WordPress branch.
 * PHP 8.3 or later with intl and mbstring. Private history continuations use Sodium or the compatible API shipped with WordPress.
 * MySQL or MariaDB with InnoDB and `GET_LOCK`. The release was tested with MySQL 8.4 and MariaDB 12.3.
-* Tested through WordPress 7.1.5 and WooCommerce 11.3.1 with both High-Performance Order Storage (HPOS) and the legacy posts-based order storage.
+* Tested through WordPress 7.2 and WooCommerce 11.3.2 with both High-Performance Order Storage (HPOS) and the legacy posts-based order storage.
 
 **Source code and builds**
 
-The [source tag for 1.0.2](https://github.com/Pantsoffski/customer-reliability-for-woocommerce/tree/v1.0.2) is the reference for the release builder, locked dependencies and [instructions for reproducing the installation ZIP](https://github.com/Pantsoffski/customer-reliability-for-woocommerce/blob/v1.0.2/BUILD.md).
+The [source tag for 1.0.3](https://github.com/Pantsoffski/customer-reliability-for-woocommerce/tree/v1.0.3) is the reference for the release builder, locked dependencies and [instructions for reproducing the installation ZIP](https://github.com/Pantsoffski/customer-reliability-for-woocommerce/blob/v1.0.3/BUILD.md).
 
 **Translations**
 
@@ -53,9 +53,13 @@ WordPress loads available language packs from its shared plugin languages direct
 
 == Installation ==
 
+**Updating from 1.0.2**
+
+Update the active plugin normally. Your settings, index, private records and pending updates are preserved. Uninstalling deletes plugin data.
+
 **Moving from 1.0.1 or earlier**
 
-Back up the site and uninstall the earlier release using WordPress's Delete action while that release is still installed. This deletes the previous plugin's index, settings, recorded events, matching corrections and other plugin data. WordPress accounts and WooCommerce orders, refunds and notes are retained. Install 1.0.2 as a fresh plugin, configure it and let it build a new index. Replacing the earlier ZIP in place is unsupported.
+Back up the site and uninstall the earlier release using WordPress's Delete action while that release is still installed. This deletes the previous plugin's index, settings, recorded events, matching corrections and other plugin data. WordPress accounts and WooCommerce orders, refunds and notes are retained. Install the current release as a fresh plugin, configure it and let it build a new index. Replacing the earlier ZIP in place is unsupported.
 
 1. Install and activate WooCommerce if it is not already active.
 2. Install and activate Customer Reliability for WooCommerce. WordPress can also install the release ZIP through Plugins > Add New Plugin > Upload Plugin.
@@ -78,7 +82,7 @@ The scan works in small batches to limit load on the store. A larger order histo
 
 = Does indexing affect checkout? =
 
-Checkout uses the normal WooCommerce flow. The initial scan runs in the background. New orders and edits are queued for incremental processing.
+Checkout uses the normal WooCommerce flow. The initial scan runs in the background. New orders and changes to matching signals, eligibility or order dates enter the update queue.
 
 = Does the plugin block customers or change their payment options? =
 
@@ -124,6 +128,11 @@ Deactivation pauses the index and keeps the plugin's data. Uninstalling removes 
 8. Adjust the history period and retention settings from WooCommerce.
 
 == Changelog ==
+
+= 1.0.3 =
+* Keep matching signals ready when an order update only changes operational data such as status or payment method.
+* Keep unrelated histories available during small updates and flag searches that may be incomplete.
+* Process queued changes in short batches within the existing WP-Cron time budget.
 
 = 1.0.2 =
 

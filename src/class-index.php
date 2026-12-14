@@ -18,22 +18,24 @@ final class Index {
 	private const MATCH_LIMIT = 21;
 
 	/**
-	 * Check that a native refund save left an existing ready projection valid.
+	 * Compare the exact lookup set. Defer normalization until the row qualifies.
 	 *
-	 * @param int    $id Order ID.
-	 * @param string $created Canonical UTC date.
-	 * @param array  $tokens Canonical tokens grouped by kind.
+	 * @param int      $id Order ID.
+	 * @param string   $created Canonical UTC date.
+	 * @param int      $generation Active generation.
+	 * @param callable $tokens Compute canonical tokens grouped by kind.
 	 * @return bool
 	 */
-	public static function matches( int $id, string $created, array $tokens ): bool {
+	public static function matches( int $id, string $created, int $generation, callable $tokens ): bool {
 		global $wpdb;
 		$rows = Database::rows(
 			$wpdb->prepare(
-				'SELECT t.kind,LOWER(HEX(t.digest)) AS digest FROM %i o LEFT JOIN %i t USING (order_id) WHERE o.order_id=%d AND o.phase=%d AND o.created_gmt=%s',
+				'SELECT t.kind,LOWER(HEX(t.digest)) AS digest,t.created_gmt FROM %i o LEFT JOIN %i t USING (order_id) WHERE o.order_id=%d AND o.phase=%d AND o.generation=%d AND o.created_gmt=%s',
 				$wpdb->prefix . Resources::ORDERS,
 				$wpdb->prefix . Resources::TOKENS,
 				$id,
 				self::READY,
+				$generation,
 				$created
 			)
 		);
@@ -41,7 +43,7 @@ final class Index {
 			return false;
 		}
 		$expected = array();
-		foreach ( $tokens as $kind => $digests ) {
+		foreach ( $tokens() as $kind => $digests ) {
 			foreach ( $digests as $digest ) {
 				$expected[ $kind . ':' . $digest ] = true;
 			}
@@ -49,6 +51,9 @@ final class Index {
 		$actual = array();
 		foreach ( $rows as $row ) {
 			if ( null !== $row['kind'] ) {
+				if ( $created !== $row['created_gmt'] ) {
+					return false;
+				}
 				$actual[ $row['kind'] . ':' . $row['digest'] ] = true;
 			}
 		}
@@ -253,11 +258,22 @@ final class Index {
 	 * @return array
 	 */
 	public static function dirty( int $limit ): array {
+		return array_keys( self::pending( $limit ) );
+	}
+
+	/**
+	 * Capture revisions before any native reads. Seek past rows already attempted.
+	 *
+	 * @param int $limit Maximum rows.
+	 * @param int $after Last attempted ID.
+	 * @return array Rows keyed by order ID.
+	 */
+	public static function pending( int $limit, int $after = 0 ): array {
 		global $wpdb;
 		$rows = Database::rows(
-			$wpdb->prepare( 'SELECT order_id FROM %i WHERE phase=%d ORDER BY order_id LIMIT %d', $wpdb->prefix . Resources::ORDERS, self::DIRTY, $limit )
+			$wpdb->prepare( 'SELECT order_id,HEX(revision) AS revision,phase FROM %i WHERE phase=%d AND order_id>%d ORDER BY order_id LIMIT %d', $wpdb->prefix . Resources::ORDERS, self::DIRTY, $after, $limit )
 		);
-		return array_map( 'intval', array_column( $rows, 'order_id' ) );
+		return array_column( $rows, null, 'order_id' );
 	}
 
 	/**
@@ -299,9 +315,10 @@ final class Index {
 	 * @param string $cutoff Earliest eligible order date.
 	 * @param int    $generation Current generation.
 	 * @param bool   $subsequent Traverse in ascending date and ID order.
+	 * @param array  $guard Optional read verification. Return the queue and projection data from the same statement.
 	 * @return array Raw bounded branches. Authorization is enforced by History before disclosure.
 	 */
-	public static function candidates( array $seeds, string $cutoff, int $generation, bool $subsequent = false ): array {
+	public static function candidates( array $seeds, string $cutoff, int $generation, bool $subsequent = false, ?array &$guard = null ): array {
 		global $wpdb;
 
 		$comparison = $subsequent ? '>' : '<';
@@ -314,7 +331,7 @@ final class Index {
 					++$branch;
 					// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Both interpolations are fixed SQL syntax selected by direction.
 					$queries[] = $wpdb->prepare(
-						"SELECT %d AS source_id,%d AS branch,t.order_id,t.kind,t.created_gmt,
+						"SELECT %d AS source_id,%d AS branch,t.order_id,t.kind,t.created_gmt,HEX(o.revision) AS stamp,
 						 IF(o.phase=%d AND o.generation=%d,1,0) AS eligible
 						FROM (
 							SELECT order_id,kind,created_gmt FROM %i
@@ -340,7 +357,52 @@ final class Index {
 				}
 			}
 		}
+		if ( null !== $guard ) {
+			// Source IDs are positive. Reserve zero for control rows in this one InnoDB read view.
+			$orders    = $wpdb->prefix . Resources::ORDERS;
+			$queries[] = $wpdb->prepare(
+				'(SELECT 0 AS source_id,0 AS branch,order_id,0 AS kind,NULL AS created_gmt,HEX(revision) AS stamp,0 AS eligible
+				FROM %i WHERE phase=%d ORDER BY order_id LIMIT %d)',
+				$orders,
+				self::DIRTY,
+				$guard['limit']
+			);
+			$ids       = implode( ',', array_map( 'intval', $guard['ids'] ) );
+			if ( '' !== $ids ) {
+				$queries[] = $wpdb->prepare(
+					// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Authorized, bounded integer IDs only.
+					"SELECT 0,1,o.order_id,t.kind,o.created_gmt,HEX(t.digest),o.phase FROM %i o LEFT JOIN %i t USING (order_id) WHERE o.order_id IN ($ids) AND (o.generation=%d OR o.phase=%d)",
+					$orders,
+					$wpdb->prefix . Resources::TOKENS,
+					$generation,
+					self::EXCLUDED
+				);
+			}
+		}
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Every branch is independently prepared.
-		return $queries ? Database::rows( implode( ' UNION ALL ', $queries ) ) : array();
+		$rows = $queries ? Database::rows( implode( ' UNION ALL ', $queries ) ) : array();
+		if ( null === $guard ) {
+			return $rows;
+		}
+		$guard  = array(
+			'queue' => array(),
+			'ready' => array(),
+		);
+		$result = array();
+		foreach ( $rows as $row ) {
+			$id = (int) $row['order_id'];
+			if ( (int) $row['source_id'] ) {
+				$result[] = $row;
+			} elseif ( ! (int) $row['branch'] ) {
+				$guard['queue'][ $id ] = $row['stamp'];
+			} elseif ( self::READY === (int) $row['eligible'] ) {
+				$guard['ready'][ $id ]['date'] = $row['created_gmt'];
+				if ( null !== $row['kind'] ) {
+					$guard['ready'][ $id ]['tokens'][ $row['kind'] ][] = strtolower( $row['stamp'] );
+				}
+			}
+		}
+		ksort( $guard['queue'] );
+		return $result;
 	}
 }

@@ -17,7 +17,8 @@ crw_assert( in_array( $mode, array( 'hpos', 'cpt' ), true ), 'known synthetic st
 $path = '/tmp/crw-c-race-' . get_current_blog_id() . '-' . $mode;
 
 function crw_race_wait( string $file ): void {
-	$deadline = microtime( true ) + 15;
+	// The eraser deliberately finishes a full rebuild before signaling the publisher.
+	$deadline = microtime( true ) + ( str_ends_with( $file, '.erased' ) ? 180 : 15 );
 	do {
 		clearstatcache( true, $file );
 		if ( is_file( $file ) ) {

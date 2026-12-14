@@ -2,7 +2,31 @@
 
 Run the suites on disposable WordPress installations with synthetic orders. The test bootstrap checks for the `crw_b` database, a `127.0.0.1` site URL, a `synthetic_admin` operator, and `CRW_TEST_LOCAL=1`. The two-site multisite fixture also accepts the isolated `crw_net` database. Tests change WooCommerce storage and settings and can uninstall the plugin.
 
-Use the release ZIP for acceptance tests. Set up one installation with WordPress 7.1.5 and WooCommerce 11.3.1, and one with WordPress 7.0 and WooCommerce 11.2.2. Use PHP with Intl and mbstring, MySQL or MariaDB, and an isolated Redis instance when testing the persistent object cache. Set a local test password for `synthetic_admin` that matches the Playwright fixtures. The isolated suite uses `synthetic-local`. Run WP-CLI where the local HTTP endpoints are reachable. The examples assume the source is mounted as `/crw` and WP-CLI is available as `wp`.
+Use the release ZIP for acceptance tests. Set up one installation with WordPress 7.2 and WooCommerce 11.3.2, and one with WordPress 7.0 and WooCommerce 11.2.2. Use PHP with Intl and mbstring, MySQL or MariaDB, and an isolated Redis instance when testing the persistent object cache. Set a local test password for `synthetic_admin` that matches the Playwright fixtures. The isolated suite uses `synthetic-local`. Run WP-CLI where the local HTTP endpoints are reachable. The examples assume the source is mounted as `/crw` and WP-CLI is available as `wp`.
+
+## Incremental indexing in 1.0.3
+
+Install the official 1.0.2 archive in each isolated store. Run `lifecycle.php before` before installation and `lifecycle.php seed` after activation. Save the [1.0.3 release ZIP](https://github.com/Pantsoffski/customer-reliability-for-woocommerce/releases/tag/v1.0.3) in `build/rebuild/` and verify the checksum. Run the following sequence for HPOS and substitute `cpt` for the legacy store. Keep cron under test control.
+
+```sh
+wp eval-file /crw/tests/upgrade-g7a.php before hpos
+wp plugin install /crw/build/rebuild/customer-reliability-for-woocommerce-1.0.3.zip --force
+wp eval-file /crw/tests/upgrade-g7a.php after hpos
+wp eval-file /crw/tests/stage-g7a.php hpos
+wp eval-file /crw/tests/stage-e.php hpos
+```
+
+The update check compares the stored options, all four tables, note markers, schedule and unfinished queue before the first worker pass. The native save test covers both sides of the time boundary, identity changes, draft conversion, trash, restore, an interrupted workset and the monthly scan. The HTTP test checks the actual list and AJAX response with the queue still pending.
+
+The order update callback compares an eligible live order with a ready projection in the active generation. It checks UTC timestamps and the exact set of typed HMACs. Live status, amount, currency, refunds and private records stay outside the index. Creation and uncertain saves invalidate a revision. The worker captures revisions before loading orders in batches of at most 16. The scheduled limit is 400 orders across both paths within a soft 2.5-second budget. A competing scan gets the first share of work. Maintenance and purge retain separate time reserves.
+
+The worker's completion flag describes the whole site. A search checks up to eight distinct pending orders across a batch of at most 25 anchors or a detail request. It checks access, retention, direction, UTC timestamp and ID before comparing live signals. It repeats the bounded lookup at the end, reading candidate revisions, pending revisions and the relevant stored signals together. If the queue changes it allows one retry, reusing only unchanged pending snapshots. A second change, overflow, denied access or a failed worker prevents a complete result. Existing candidate limits and live authorization still apply.
+
+Run `updates-g7a.php hpos` and `concurrency-g7b.php hpos` with the candidate active, and repeat with `cpt`. The latter starts independent local WP-CLI writers at a query boundary in the test process. It covers both empty-queue snapshots around a publication, changes to pending records, a primed order cache, a generation change, erasure, date edits, restoration and overflow. The writer must complete before the reader continues. Run only on a disposable test site with WP-CLI at `/tmp/wp-cli.phar`.
+
+Use the dedicated 100,000-order synthetic fixture for `benchmark-g7a.php hpos bulk`, `benchmark-g7a.php hpos stream` and `benchmark-checkout-g7a.php hpos`. Repeat with CPT after native synchronization. The stream starts a second WP-CLI process and samples actual badge decisions. The checkout probe times order creation and the order hook separately. Its six intervals exercise the cron callback without waiting a minute between calls. Use the existing HTTP benchmark for paired list and panel measurements.
+
+Use `target` for one 1,000-order series of each kind, `repeat` for a 100-order comparison and `profile` to requeue 1,000 existing projections for worker timing alone. Each series compares the final projection with the native orders. The local `trace-g7b.php` diagnostic is specific to the earlier G7A archive. It adds branch counters to a temporary copy in the test process and never edits the installed ZIP. The optional second argument `delayed` shifts sampling by 50 ms. For repeatable background traffic, run `parallel-g7b.php` with a unique run label. Wait for its ready signal, perform the measurements and create the matching stop file. It reads a page of 20 WooCommerce orders four times per second.
 
 ## Runtime and administration
 

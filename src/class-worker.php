@@ -14,10 +14,9 @@ defined( 'ABSPATH' ) || exit;
 /** Bounded worker shared by WP-Cron and local maintenance callers. */
 final class Worker {
 
-	public const BATCH_SIZE   = 100;
-	public const MAX_BATCH    = 400;
-	private const DIRTY_BATCH = 25;
-	private const CHUNK       = 16;
+	public const BATCH_SIZE = 100;
+	public const MAX_BATCH  = 400;
+	private const CHUNK     = 16;
 
 	/**
 	 * Return the site's key without using a shared or fallback key.
@@ -34,25 +33,40 @@ final class Worker {
 	}
 
 	/**
+	 * Validate the generation independently of the size of the pending queue.
+	 *
+	 * @param array $state Persisted checkpoint.
+	 * @param int   $months Current retention window.
+	 * @return int Zero when no generation is usable.
+	 */
+	public static function generation( array $state, int $months ): int {
+		return ! empty( $state['generation'] ) && ! get_option( Resources::PAUSED ) && ! get_option( Resources::REPAIR )
+			&& ( $state['signature'] ?? '' ) === OrderSource::signature( $months, self::key() )
+			? (int) $state['generation'] : 0;
+	}
+
+	/**
 	 * Check progress and completeness for consumers of the index.
 	 *
 	 * @param bool $details Include site-wide progress for the admin screens.
 	 * @return array
 	 */
 	public static function status( bool $details = false ): array {
-		$state = get_option( Resources::STATE, array() );
-		if ( ! is_array( $state ) || get_option( Resources::PAUSED ) ) {
-			$state = array();
-		}
-		$months  = Settings::get()['retention_months'];
-		$failure = get_option( Resources::WORKER_ERROR );
-		$failed  = (bool) $failure;
-		$usable  = ! empty( $state['generation'] ) && ! get_option( Resources::REPAIR )
-			&& ( $state['signature'] ?? '' ) === OrderSource::signature( $months, self::key() );
+		$state      = (array) get_option( Resources::STATE, array() );
+		$months     = Settings::get()['retention_months'];
+		$failure    = get_option( Resources::WORKER_ERROR );
+		$failed     = (bool) $failure;
+		$generation = self::generation( $state, $months );
+		$usable     = $generation > 0;
+		$finished   = $usable && ! empty( $state['finished'] );
+		$updates    = $finished && (bool) Index::dirty( 1 );
 
 		$result = array(
-			'generation'       => $usable ? (int) $state['generation'] : 0,
-			'complete'         => $usable && ! $failed && ! empty( $state['finished'] ) && ! Index::dirty( 1 ),
+			'generation'       => $generation,
+			'history_complete' => $finished,
+			'updating'         => $updates,
+			'rebuilding'       => ! $finished && ( $generation > 1 || ( ! $usable && ! empty( $state['generation'] ) ) ),
+			'complete'         => $finished && ! $failed && ! $updates,
 			'worker_error'     => $failed,
 			'checked_orders'   => $usable ? (int) $state['checked'] : 0,
 			'cursor'           => $usable ? (int) $state['cursor'] : 0,
@@ -63,18 +77,18 @@ final class Worker {
 			return $result;
 		}
 
-		$last       = (int) ( $state['activity'] ?? $state['finished'] ?? 0 );
-		$next       = wp_next_scheduled( Resources::TICK );
-		$due        = max( (int) $next, (int) ( $failure['retry_at'] ?? 0 ) );
-		$generation = $result['generation'];
-		$checked    = $result['checked_orders'];
-		$total      = $usable && ( ! empty( $state['finished'] ) || (int) get_option( Resources::SCOPE_CHANGED ) !== $generation )
+		$last    = (int) ( $state['activity'] ?? $state['finished'] ?? 0 );
+		$next    = wp_next_scheduled( Resources::TICK );
+		$due     = max( (int) $next, (int) ( $failure['retry_at'] ?? 0 ) );
+		$checked = $result['checked_orders'];
+		$total   = $usable && ( ! empty( $state['finished'] ) || (int) get_option( Resources::SCOPE_CHANGED ) !== $generation )
 			? ( $state['total'] ?? null ) : null;
-		$phase      = match ( true ) {
+		$phase   = match ( true ) {
 			$result['complete'] => 'complete',
 			$failed && (int) ( $failure['attempts'] ?? 3 ) >= 3 => 'error',
-			self::running() => 'running',
+			self::running() => $updates ? 'updating' : 'running',
 			! $next || $due < time() - 3 * MINUTE_IN_SECONDS => 'delayed',
+			$updates => 'updating',
 			! $usable => 'preparing',
 			default => 'waiting',
 		};
@@ -137,7 +151,7 @@ final class Worker {
 	/**
 	 * Process one bounded batch.
 	 *
-	 * @param int  $limit Maximum historical orders in this invocation.
+	 * @param int  $limit Combined order budget in this invocation.
 	 * @param bool $scheduled Use the adaptive time budget and retry backoff.
 	 * @throws \Throwable When an immediate maintenance call fails.
 	 * @return bool True if this worker acquired the lock and advanced or checked the index.
@@ -180,7 +194,7 @@ final class Worker {
 	/**
 	 * Advance historical and pending work with a wall time budget.
 	 *
-	 * @param int   $limit Historical batch size.
+	 * @param int   $limit Combined order budget.
 	 * @param float $budget Time budget in seconds.
 	 */
 	private static function run( int $limit, float $budget ): void {
@@ -222,27 +236,61 @@ final class Worker {
 			self::save_state( $state );
 		}
 
-		$dirty = Index::dirty( min( self::DIRTY_BATCH, $limit ) );
-		foreach ( $dirty as $id ) {
-			if ( microtime( true ) >= $deadline - 0.6 ) {
-				break;
-			}
-			self::publish( $id, Index::projection( $id ), wc_get_order( $id ), $state['generation'], $cutoff, $key );
-		}
-
+		// Reserve time for both maintenance paths. Give the historical cursor first
+		// use of half the pass when writes compete with it, otherwise the full pass.
+		$work_end = $deadline - 0.25;
 		if ( ! $state['finished'] ) {
-			self::history( $state, $limit, $deadline, $cutoff, $key );
-		} elseif ( $dirty ) {
+			$shared  = $limit > self::CHUNK && Index::dirty( 1 );
+			$checked = $state['checked'];
+			self::history( $state, $shared ? (int) ceil( $limit / 2 ) : $limit, $shared ? $work_end - $budget * 0.4 : $work_end, $cutoff, $key );
+			$limit -= $state['checked'] - $checked;
+		}
+		if ( self::updates( $limit, $work_end, $state['generation'], $cutoff, $key ) ) {
 			$state['activity'] = time();
 			self::save_state( $state );
 		}
 
-		if ( microtime( true ) < $deadline ) {
-			Maintenance::tick( $settings, $deadline );
+		if ( microtime( true ) < $deadline - 0.1 ) {
+			Maintenance::tick( $settings, $deadline - 0.1 );
 		}
 		if ( microtime( true ) < $deadline ) {
 			Index::purge( $state['finished'] ? $state['generation'] : 0, $cutoff, $deadline );
 		}
+	}
+
+	/**
+	 * Consume multiple small batches without retrying a contested row in a loop.
+	 *
+	 * @param int    $limit Remaining order budget.
+	 * @param float  $deadline Work deadline.
+	 * @param int    $generation Active generation.
+	 * @param string $cutoff Retention boundary.
+	 * @param string $key HMAC key.
+	 * @return bool Whether a row was attempted.
+	 */
+	private static function updates( int $limit, float $deadline, int $generation, string $cutoff, string $key ): bool {
+		$after = 0;
+		while ( $limit > 0 && microtime( true ) < $deadline ) {
+			$size = min( $limit, self::CHUNK );
+			$rows = Index::pending( $size, $after );
+			if ( ! $rows ) {
+				break;
+			}
+			OrderSource::refresh( array_keys( $rows ) );
+			$orders = OrderSource::load( array_keys( $rows ) );
+			foreach ( $rows as $id => $row ) {
+				if ( microtime( true ) >= $deadline ) {
+					break 2;
+				}
+				self::publish( $id, $row, $orders[ $id ] ?? wc_get_order( $id ), $generation, $cutoff, $key );
+				$after = $id;
+				--$limit;
+			}
+			if ( count( $rows ) < $size ) {
+				break;
+			}
+		}
+		return $after > 0;
 	}
 
 	/**
@@ -255,14 +303,15 @@ final class Worker {
 	 * @param string $key HMAC key.
 	 * @throws \Throwable When an order cannot be published.
 	 */
-	private static function history( array $state, int $limit, float $deadline, string $cutoff, string $key ): void {
+	private static function history( array &$state, int $limit, float $deadline, string $cutoff, string $key ): void {
 		$scope = $state['cutoff'] ?? $cutoff;
 		while ( $limit > 0 && microtime( true ) < $deadline - 0.15 ) {
 			$chunk          = min( $limit, self::CHUNK );
 			$ids            = OrderSource::query_ids( $state['cursor'], $state['high_water'], $chunk, $scope );
 			$state['retry'] = 0;
 			if ( $ids ) {
-				$rows   = Index::claim_batch( $ids );
+				$rows = Index::claim_batch( $ids );
+				OrderSource::refresh( array_keys( array_filter( $rows, static fn( array $row ): bool => Index::DIRTY === (int) $row['phase'] ) ) );
 				$orders = OrderSource::load( $ids );
 				foreach ( $ids as $id ) {
 					if ( microtime( true ) >= $deadline - 0.15 ) {

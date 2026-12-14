@@ -7,6 +7,8 @@
 
 namespace CustomerReliabilityForWooCommerce;
 
+use Automattic\WooCommerce\Caches\OrderCache;
+use Automattic\WooCommerce\Internal\DataStores\Orders\OrdersTableDataStore;
 use Automattic\WooCommerce\Utilities\OrderUtil;
 use CustomerReliabilityForWooCommerce\Identity\Normalizer;
 
@@ -160,6 +162,30 @@ final class OrderSource {
 			remove_filter( 'woocommerce_order_data_store_cpt_get_orders_query', $cpt_args );
 			remove_filter( 'posts_where', $cpt_where );
 			remove_filter( 'woocommerce_orders_table_query_clauses', $hpos_where );
+		}
+	}
+
+	/**
+	 * Drop only pending IDs that could have been read before the captured
+	 * revision. A different request cannot evict this process's runtime cache.
+	 *
+	 * @param int[] $ids Bounded IDs after the revision read.
+	 */
+	public static function refresh( array $ids ): void {
+		if ( ! $ids ) {
+			return;
+		}
+		if ( OrderUtil::orders_cache_usage_is_enabled() ) {
+			$cache = wc_get_container()->get( OrderCache::class );
+			foreach ( $ids as $id ) {
+				$cache->remove( $id );
+			}
+		}
+		if ( OrderUtil::custom_orders_table_usage_is_enabled() ) {
+			wc_get_container()->get( OrdersTableDataStore::class )->clear_cached_data( $ids );
+		} else {
+			wp_cache_delete_multiple( $ids, 'posts' );
+			wp_cache_delete_multiple( $ids, 'post_meta' );
 		}
 	}
 
